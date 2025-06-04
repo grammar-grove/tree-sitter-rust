@@ -12,8 +12,18 @@ jobs:
         id: rust-toolchain
         with:
           components: clippy, rustfmt
+      - name: Cache build dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            target/
+          key: "${{runner.os}} Rust ${{steps.rust-toolchain.outputs.cachekey}} lock ${{ hashFiles('**/Cargo.lock') }}"
       - name: Install tree-sitter
-        run: cargo install tree-sitter-cli
+        run: cargo install tree-sitter-cli --version 0.25.5
       - name: Run tree-sitter generate
         run: tree-sitter generate
       - name: Run tests
