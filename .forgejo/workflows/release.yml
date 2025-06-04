@@ -22,10 +22,13 @@ jobs:
             ~/.cargo/git/db/
             target/
           key: "${{runner.os}} Rust ${{steps.rust-toolchain.outputs.cachekey}} lock ${{ hashFiles('**/Cargo.lock') }}"
-      - name: Set up tree-sitter
+      - name: Set up tree-sitter and git-cliff
         run: |
           if [ ! -e ~/.cargo/bin/tree-sitter ]; then
             cargo install tree-sitter-cli --version 0.25.5
+          fi
+          if [ ! -e ~/.cargo/bin/git-cliff ]; then
+            cargo install git-cliff --features gitea --version 2.9.1
           fi
       - name: Run tree-sitter generate
         run: tree-sitter generate
@@ -35,6 +38,11 @@ jobs:
         run: |
           mkdir release_artifacts
           touch release_artifacts/empty.txt
+          {
+            echo 'RELEASE_NOTES<<EOF'
+            git-cliff --latest
+            echo EOF
+          } >> "$GITHUB_ENV"
       - name: Create release
         uses: https://code.forgejo.org/actions/forgejo-release@v2.6.0
         with:
@@ -45,6 +53,7 @@ jobs:
           tag: "${{ github.ref_name }}"
           sha: "${{ github.sha }}"
           release-dir: ./release_artifacts
+          release-notes: ${{ env.RELEASE_NOTES }} 
           override: true
       - name: Login on crates.io
         run: echo "${{ secrets.CRATES_IO_API_TOKEN }}" | cargo login
