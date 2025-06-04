@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.13)
 
 project(tree-sitter-rust-orchard
-        VERSION "0.4.0"
+        VERSION "0.5.0"
         DESCRIPTION "Grammar for Rust that aims to be closer to the actual AST"
         HOMEPAGE_URL "https://codeberg.org/grammar-orchard/tree-sitter-rust-orchard"
         LANGUAGES C)
