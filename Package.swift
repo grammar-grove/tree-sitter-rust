@@ -1,23 +1,27 @@
 // swift-tools-version:5.3
+
+import Foundation
 import PackageDescription
 
+var sources = ["src/parser.c"]
+if FileManager.default.fileExists(atPath: "src/scanner.c") {
+    sources.append("src/scanner.c")
+}
+
 let package = Package(
-    name: "TreeSitterRust",
+    name: "TreeSitterRustOrchard",
     products: [
-        .library(name: "TreeSitterRust", targets: ["TreeSitterRust"]),
+        .library(name: "TreeSitterRustOrchard", targets: ["TreeSitterRustOrchard"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/ChimeHQ/SwiftTreeSitter", from: "0.8.0"),
+        .package(url: "https://github.com/tree-sitter/swift-tree-sitter", from: "0.8.0"),
     ],
     targets: [
         .target(
-            name: "TreeSitterRust",
+            name: "TreeSitterRustOrchard",
             dependencies: [],
             path: ".",
-            sources: [
-                "src/parser.c",
-                "src/scanner.c",
-            ],
+            sources: sources,
             resources: [
                 .copy("queries")
             ],
@@ -25,12 +29,12 @@ let package = Package(
             cSettings: [.headerSearchPath("src")]
         ),
         .testTarget(
-            name: "TreeSitterRustTests",
+            name: "TreeSitterRustOrchardTests",
             dependencies: [
                 "SwiftTreeSitter",
-                "TreeSitterRust",
+                "TreeSitterRustOrchard",
             ],
-            path: "bindings/swift/TreeSitterRustTests"
+            path: "bindings/swift/TreeSitterRustOrchardTests"
         )
     ],
     cLanguageStandard: .c11
