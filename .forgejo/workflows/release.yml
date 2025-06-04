@@ -29,9 +29,8 @@ jobs:
           sha: "${{ github.sha }}"
           release-dir: ./release_artifacts
           override: true
-      - name: Login on crates.io
-        run: |-
-          echo "${{ secrets.CRATES_IO_API_TOKEN }}" | cargo login
+      - name: Login on crates.io
+        run: echo "${{ secrets.CRATES_IO_API_TOKEN }}" | cargo login
       - name: Publish on crates.io
         run: cargo publish --no-confirm
 
