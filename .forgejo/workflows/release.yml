@@ -1,0 +1,37 @@
+on:
+  push:
+    tags: '*'
+jobs:
+  release:
+    runs-on: my-ubuntu-22.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Install Rust
+        uses: https://code.forgejo.org/msrd0/rust-toolchain@stable
+        id: rust-toolchain
+        with:
+          components: clippy, rustfmt
+      - name: Install tree-sitter
+        run: cargo install tree-sitter-cli
+      - name: Run tree-sitter generate
+        run: tree-sitter generate
+      - name: Run tests
+        run: tree-sitter test
+      - name: Create release
+        uses: https://code.forgejo.org/actions/forgejo-release@v2.6.0
+        with:
+          direction: upload
+          url: https://codeberg.org
+          repo: grammar-orchard/tree-sitter-rust-orchard
+          token: ${{ secrets.CODEBERG_WRITE_TOKEN }}
+          tag: "${{ github.ref_name }}"
+          sha: "${{ github.sha }}"
+          release-dir: ./release_artifacts
+          override: true
+      - name: Login on crates.io
+        run: |-
+          echo "${{ secrets.CRATES_IO_API_TOKEN }}" | cargo login
+      - name: Publish on crates.io
+        run: cargo publish --no-confirm
+
