@@ -300,6 +300,7 @@ module.exports = grammar({
 
     foreign_mod_item: $ => seq(
       optional($.visibility_modifier),
+      optional($._item_modifiers),
       $.extern_modifier,
       choice(
         ';',
@@ -428,6 +429,7 @@ module.exports = grammar({
 
     static_item: $ => seq(
       optional($.visibility_modifier),
+      optional(choice('unsafe', 'safe')),
       'static',
 
       // Not actual rust syntax, but made popular by the lazy_static crate.
@@ -480,13 +482,22 @@ module.exports = grammar({
       ';',
     ),
 
-    function_modifiers: $ => repeat1(choice(
+    function_modifiers: $ => choice(
+      $._item_modifiers,
+      $.extern_modifier,
+      seq(
+        $._item_modifiers,
+        $.extern_modifier,
+      ),
+    ),
+
+    _item_modifiers: _ => repeat1(choice(
       'async',
       'default',
       'const',
       'unsafe',
       'gen',
-      $.extern_modifier,
+      'safe',
     )),
 
     where_clause: $ => prec.right(seq(
