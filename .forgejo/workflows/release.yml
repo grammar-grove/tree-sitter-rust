@@ -38,9 +38,11 @@ jobs:
         run: |
           mkdir release_artifacts
           touch release_artifacts/empty.txt
+          git-cliff --latest > release_notes.txt
+          cat release_notes.txt
           {
             echo 'RELEASE_NOTES<<EOF'
-            git-cliff --latest
+            cat release_notes.txt
             echo EOF
           } >> "$GITHUB_ENV"
       - name: Create release
