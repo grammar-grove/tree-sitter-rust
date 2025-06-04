@@ -22,12 +22,19 @@ jobs:
             ~/.cargo/git/db/
             target/
           key: "${{runner.os}} Rust ${{steps.rust-toolchain.outputs.cachekey}} lock ${{ hashFiles('**/Cargo.lock') }}"
-      - name: Install tree-sitter
-        run: cargo install tree-sitter-cli --version 0.25.5
+      - name: Set up tree-sitter
+        run: |
+          if [ ! -e ~/.cargo/bin/tree-sitter ]; then
+            cargo install tree-sitter-cli --version 0.25.5
+          fi
       - name: Run tree-sitter generate
         run: tree-sitter generate
       - name: Run tests
         run: tree-sitter test
+      - name: Create release_artifacts dir
+        run: |
+          mkdir release_artifacts
+          touch release_artifacts/empty.txt
       - name: Create release
         uses: https://code.forgejo.org/actions/forgejo-release@v2.6.0
         with:
@@ -42,5 +49,5 @@ jobs:
       - name: Login on crates.io
         run: echo "${{ secrets.CRATES_IO_API_TOKEN }}" | cargo login
       - name: Publish on crates.io
-        run: cargo publish --no-confirm
+        run: cargo publish --allow-dirty
 
