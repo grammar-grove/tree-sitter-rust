@@ -4,7 +4,7 @@ endif
 
 LANGUAGE_NAME := tree-sitter-rust-orchard
 HOMEPAGE_URL := https://codeberg.org/grammar-orchard/tree-sitter-rust-orchard
-VERSION := 0.5.0
+VERSION := 0.6.0
 
 # repository
 SRC_DIR := src
