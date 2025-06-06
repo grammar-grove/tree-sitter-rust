@@ -143,6 +143,7 @@ module.exports = grammar({
       $.const_item,
       $.macro_invocation,
       $.macro_definition,
+      $.macro_definition_v2,
       $.empty_statement,
       $.inner_attribute_item,
       $.mod_item,
@@ -173,6 +174,46 @@ module.exports = grammar({
     ),
 
     // Section - Macro definitions
+ 
+    macro_definition_v2: $ => seq(
+      optional($.visibility_modifier),
+      'macro',
+      field('name', choice($.identifier, $.metavariable)),
+      choice(
+        seq(
+          field('arguments', $.macro_arguments_declaration),
+          field('body', $.macro_body_v2)
+        ),
+        field('rules', $.macro_rules_v2)
+      )
+    ),
+
+    macro_arguments_declaration: $ => seq(
+      '(',
+      sepBy(',', $._token_pattern),
+      ')',
+    ),
+
+    macro_body_v2: $ => seq(
+      '{',
+      repeat($._tokens),
+      '}'
+    ),
+
+    macro_rules_v2: $ => seq(
+       '{',
+       sepBy(',', $.macro_rule_v2),
+       '}'
+    ),
+
+    // this will accept '()', '[]' and '{}' for delimiters on the left and right,
+    // whereas in v2 only '()' is legal on the left-hand side and '{}' on the right-hand side.
+    // TODO: this could be made more restrictive
+    macro_rule_v2: $ => seq(
+      field('left', $.token_tree_pattern),
+      '=>',
+      field('right', $.token_tree),
+    ),
 
     macro_definition: $ => {
       const rules = seq(

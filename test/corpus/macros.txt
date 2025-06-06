@@ -273,3 +273,120 @@ macro_rules! empty [
     (macro_rule
       left: (token_tree_pattern)
       right: (token_tree))))
+
+================================================================================
+Macro definition v2
+================================================================================
+
+pub macro m($key_ty:ident, $val_ty:ident) {
+    struct $key_ty {
+        inner: usize,
+    }
+
+    impl T for $val_ty {
+        type Key = $key_ty;
+
+        fn index_from_key(key: Self::Key) -> usize {
+            key.inner
+        }
+    }
+}
+
+fn main() {
+    async {
+        macro mm() {}
+    };
+}
+
+pub macro my_macro_2($($tok:tt)*) {
+
+}
+
+pub macro my_macro_multi {
+    (_) => {
+
+    },
+    ($foo:ident . $bar:expr) => {
+
+    },
+    ($($foo:literal),+) => {
+
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (macro_definition_v2
+    (visibility_modifier)
+    (identifier)
+    (macro_arguments_declaration
+      (token_binding_pattern
+        (metavariable)
+        (fragment_specifier))
+      (token_binding_pattern
+        (metavariable)
+        (fragment_specifier)))
+    (macro_body_v2
+      (metavariable)
+      (token_tree
+        (identifier)
+        (primitive_type))
+      (identifier)
+      (metavariable)
+      (token_tree
+        (identifier)
+        (metavariable)
+        (identifier)
+        (token_tree
+          (identifier)
+          (identifier)
+          (identifier))
+        (primitive_type)
+        (token_tree
+          (identifier)
+          (identifier)))))
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (expression_statement
+        (async_block
+          (block
+            (macro_definition_v2
+              (identifier)
+              (macro_arguments_declaration)
+              (macro_body_v2)))))
+      (empty_statement)))
+  (macro_definition_v2
+    (visibility_modifier)
+    (identifier)
+    (macro_arguments_declaration
+      (token_repetition_pattern
+        (token_binding_pattern
+          (metavariable)
+          (fragment_specifier))))
+    (macro_body_v2))
+  (macro_definition_v2
+    (visibility_modifier)
+    (identifier)
+    (macro_rules_v2
+      (macro_rule_v2
+        (token_tree_pattern)
+        (token_tree))
+      (macro_rule_v2
+        (token_tree_pattern
+          (token_binding_pattern
+            (metavariable)
+            (fragment_specifier))
+          (token_binding_pattern
+            (metavariable)
+            (fragment_specifier)))
+        (token_tree))
+      (macro_rule_v2
+        (token_tree_pattern
+          (token_repetition_pattern
+            (token_binding_pattern
+              (metavariable)
+              (fragment_specifier))))
+        (token_tree)))))
