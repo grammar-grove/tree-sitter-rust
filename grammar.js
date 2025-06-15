@@ -99,7 +99,6 @@ module.exports = grammar({
     $._field_identifier,
     $._non_special_token,
     $._declaration_statement,
-    $._declaration_statement_without_attribute,
     $._reserved_identifier,
     $._expression_ending_with_block,
     $._expression_ending_with_block_without_attribute,
@@ -131,16 +130,19 @@ module.exports = grammar({
       $._declaration_statement,
     ),
 
-    empty_statement: _ => ';',
+    empty_statement: $ => seq(
+      optional(field('attributes', $.attributes)),
+      ';'
+    ),
 
     expression_statement: $ => choice(
       seq($._expression, ';'),
       prec(1, $._expression_ending_with_block),
     ),
 
-    _declaration_statement_without_attribute: $ => choice(
+    _declaration_statement: $ => choice(
       $.const_item,
-      $.macro_invocation,
+      $.macro_invocation_item,
       $.macro_definition,
       $.macro_definition_v2,
       $.empty_statement,
@@ -162,19 +164,10 @@ module.exports = grammar({
       $.static_item,
     ),
 
-    declaration_with_attribute: $ => seq(
-      field('attributes', $.attributes),
-      field('declaration', $._declaration_statement),
-    ),
-
-    _declaration_statement: $ => choice(
-      $._declaration_statement_without_attribute,
-      $.declaration_with_attribute,
-    ),
-
     // Section - Macro definitions
  
     macro_definition_v2: $ => seq(
+      optional(field('attributes', $.attributes)),
       optional($.visibility_modifier),
       'macro',
       field('name', choice($.identifier, $.metavariable)),
@@ -221,6 +214,7 @@ module.exports = grammar({
       );
 
       return seq(
+        optional(field('attributes', $.attributes)),
         'macro_rules!',
         field('name', choice(
           $.identifier,
@@ -313,6 +307,7 @@ module.exports = grammar({
     ),
 
     inner_attribute_item: $ => seq(
+      optional(field('attributes', $.attributes)),
       '#',
       '!',
       '[',
@@ -329,6 +324,7 @@ module.exports = grammar({
     ),
 
     mod_item: $ => seq(
+      optional(field('attributes', $.attributes)),
       optional($.visibility_modifier),
       'mod',
       field('name', $.identifier),
@@ -339,6 +335,7 @@ module.exports = grammar({
     ),
 
     foreign_mod_item: $ => seq(
+      optional(field('attributes', $.attributes)),
       optional($.visibility_modifier),
       optional($._item_modifiers),
       $.extern_modifier,
@@ -355,6 +352,7 @@ module.exports = grammar({
     ),
 
     struct_item: $ => seq(
+      optional(field('attributes', $.attributes)),
       optional($.visibility_modifier),
       'struct',
       field('name', $._type_identifier),
@@ -377,6 +375,7 @@ module.exports = grammar({
     ),
 
     union_item: $ => seq(
+      optional(field('attributes', $.attributes)),
       optional($.visibility_modifier),
       'union',
       field('name', $._type_identifier),
@@ -386,6 +385,7 @@ module.exports = grammar({
     ),
 
     enum_item: $ => seq(
+      optional(field('attributes', $.attributes)),
       optional($.visibility_modifier),
       'enum',
       field('name', $._type_identifier),
@@ -441,6 +441,7 @@ module.exports = grammar({
     ),
 
     extern_crate_declaration: $ => seq(
+      optional(field('attributes', $.attributes)),
       optional($.visibility_modifier),
       'extern',
       $.crate,
@@ -453,6 +454,7 @@ module.exports = grammar({
     ),
 
     const_item: $ => seq(
+      optional(field('attributes', $.attributes)),
       optional($.visibility_modifier),
       'const',
       field('name', $.identifier),
@@ -468,6 +470,7 @@ module.exports = grammar({
     ),
 
     static_item: $ => seq(
+      optional(field('attributes', $.attributes)),
       optional($.visibility_modifier),
       optional(choice('unsafe', 'safe')),
       'static',
@@ -487,6 +490,7 @@ module.exports = grammar({
     ),
 
     type_item: $ => seq(
+      optional(field('attributes', $.attributes)),
       optional($.visibility_modifier),
       'type',
       field('name', $._type_identifier),
@@ -499,6 +503,7 @@ module.exports = grammar({
     ),
 
     function_item: $ => seq(
+      optional(field('attributes', $.attributes)),
       optional($.visibility_modifier),
       optional($.function_modifiers),
       'fn',
@@ -511,6 +516,7 @@ module.exports = grammar({
     ),
 
     function_signature_item: $ => seq(
+      optional(field('attributes', $.attributes)),
       optional($.visibility_modifier),
       optional($.function_modifiers),
       'fn',
@@ -565,6 +571,7 @@ module.exports = grammar({
     ),
 
     impl_item: $ => prec(1, seq(
+      optional(field('attributes', $.attributes)),
       optional('unsafe'),
       'impl',
       field('type_parameters', optional($.type_parameters)),
@@ -584,6 +591,7 @@ module.exports = grammar({
     )),
 
     trait_item: $ => seq(
+      optional(field('attributes', $.attributes)),
       optional($.visibility_modifier),
       optional('unsafe'),
       optional('auto'),
@@ -596,6 +604,7 @@ module.exports = grammar({
     ),
 
     associated_type: $ => seq(
+      optional(field('attributes', $.attributes)),
       optional($.visibility_modifier),
       'type',
       field('name', $._type_identifier),
@@ -682,6 +691,7 @@ module.exports = grammar({
     )),
 
     let_declaration: $ => seq(
+      optional(field('attributes', $.attributes)),
       'let',
       optional($.mutable_specifier),
       field('pattern', $._pattern),
@@ -701,6 +711,7 @@ module.exports = grammar({
     ),
 
     use_declaration: $ => seq(
+      optional(field('attributes', $.attributes)),
       optional($.visibility_modifier),
       'use',
       field('argument', $._use_clause),
@@ -1079,6 +1090,11 @@ module.exports = grammar({
     _expression_ending_with_block: $ => choice(
       $._expression_ending_with_block_without_attribute,
       $.block_expression_with_attribute,
+    ),
+
+    macro_invocation_item: $ => seq(
+      optional(field('attributes', $.attributes)),
+      field('invocation', $.macro_invocation)
     ),
 
     macro_invocation: $ => seq(

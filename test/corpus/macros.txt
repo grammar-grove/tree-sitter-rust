@@ -93,10 +93,11 @@ a!($a $a:ident $($a);*);
       (token_tree
         (char_literal)
         (char_literal))))
-  (macro_invocation
-    (identifier)
-    (token_tree
-      (identifier)))
+  (macro_invocation_item
+    (macro_invocation
+      (identifier)
+      (token_tree
+        (identifier))))
   (expression_statement
     (macro_invocation
       (identifier)
@@ -151,11 +152,12 @@ ok! {
 --------------------------------------------------------------------------------
 
 (source_file
-  (macro_invocation
-    (identifier)
-    (token_tree
-      (line_comment)
-      (block_comment))))
+  (macro_invocation_item
+    (macro_invocation
+      (identifier)
+      (token_tree
+        (line_comment)
+        (block_comment)))))
 
 ================================================================================
 Macro definition

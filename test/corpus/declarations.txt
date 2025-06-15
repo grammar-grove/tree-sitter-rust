@@ -1260,25 +1260,23 @@ fn expressions_with_attributes() {
 --------------------------------------------------------------------------------
 
 (source_file
-  (declaration_with_attribute
+  (function_item
     attributes: (attributes
       (attribute_item
         (attribute
           (identifier))))
-    declaration: (function_item
-      name: (identifier)
-      parameters: (parameters)
-      body: (block)))
-  (declaration_with_attribute
+    name: (identifier)
+    parameters: (parameters)
+    body: (block))
+  (struct_item
     attributes: (attributes
       (attribute_item
         (attribute
           (identifier)
           arguments: (token_tree
             (identifier)))))
-    declaration: (struct_item
-      name: (type_identifier)))
-  (declaration_with_attribute
+    name: (type_identifier))
+  (struct_item
     attributes: (attributes
       (attribute_item
         (attribute
@@ -1286,9 +1284,8 @@ fn expressions_with_attributes() {
           arguments: (token_tree
             (identifier)
             (identifier)))))
-    declaration: (struct_item
-      name: (type_identifier)))
-  (declaration_with_attribute
+    name: (type_identifier))
+  (mod_item
     attributes: (attributes
       (attribute_item
         (attribute
@@ -1297,9 +1294,8 @@ fn expressions_with_attributes() {
             (identifier)
             (string_literal
               (string_content))))))
-    declaration: (mod_item
-      name: (identifier)
-      body: (declaration_list)))
+    name: (identifier)
+    body: (declaration_list))
   (enum_item
     name: (type_identifier)
     body: (enum_variant_list
@@ -1349,29 +1345,28 @@ fn expressions_with_attributes() {
                     (attribute
                       (identifier))))
                 expression: (integer_literal))))))
-      (declaration_with_attribute
+      (let_declaration
         attributes: (attributes
           (attribute_item
             (attribute
               (identifier))))
-        declaration: (let_declaration
-          pattern: (identifier)
-          value: (array_expression
-            (expression_with_attribute
-              attributes: (attributes
-                (attribute_item
-                  (attribute
-                    (identifier))))
-              expression: (integer_literal))
-            (expression_with_attribute
-              attributes: (attributes
-                (attribute_item
-                  (attribute
-                    (identifier)))
-                (attribute_item
-                  (attribute
-                    (identifier))))
-              expression: (integer_literal))))))))
+        pattern: (identifier)
+        value: (array_expression
+          (expression_with_attribute
+            attributes: (attributes
+              (attribute_item
+                (attribute
+                  (identifier))))
+            expression: (integer_literal))
+          (expression_with_attribute
+            attributes: (attributes
+              (attribute_item
+                (attribute
+                  (identifier)))
+              (attribute_item
+                (attribute
+                  (identifier))))
+            expression: (integer_literal)))))))
 
 ================================================================================
 Inner attributes
@@ -1446,7 +1441,7 @@ fn baz() {}
 --------------------------------------------------------------------------------
 
 (source_file
-  (declaration_with_attribute
+  (function_item
     (attributes
       (attribute_item
         (attribute
@@ -1456,11 +1451,10 @@ fn baz() {}
             (token_tree
               (string_literal
                 (string_content)))))))
-    (function_item
-      (identifier)
-      (parameters)
-      (block)))
-  (declaration_with_attribute
+    (identifier)
+    (parameters)
+    (block))
+  (function_item
     (attributes
       (attribute_item
         (attribute
@@ -1468,10 +1462,9 @@ fn baz() {}
           (scoped_identifier
             (identifier)
             (identifier)))))
-    (function_item
-      (identifier)
-      (parameters)
-      (block))))
+    (identifier)
+    (parameters)
+    (block)))
 
 ================================================================================
 Attribute macros
@@ -1543,7 +1536,7 @@ pub enum Error {
     (scoped_identifier
       (identifier)
       (identifier)))
-  (declaration_with_attribute
+  (enum_item
     (attributes
       (attribute_item
         (attribute
@@ -1551,44 +1544,43 @@ pub enum Error {
           (token_tree
             (identifier)
             (identifier)))))
-    (enum_item
-      (visibility_modifier)
-      (type_identifier)
-      (enum_variant_list
-        (enum_variant
-          (attributes
-            (attribute_item
-              (attribute
+    (visibility_modifier)
+    (type_identifier)
+    (enum_variant_list
+      (enum_variant
+        (attributes
+          (attribute_item
+            (attribute
+              (identifier)
+              (token_tree
+                (string_literal
+                  (string_content))
                 (identifier)
                 (token_tree
-                  (string_literal
-                    (string_content))
-                  (identifier)
-                  (token_tree
-                    (integer_literal))))))
-          (identifier)
-          (ordered_field_declaration_list
-            (type_identifier)))
-        (enum_variant
-          (attributes
-            (attribute_item
-              (attribute
+                  (integer_literal))))))
+        (identifier)
+        (ordered_field_declaration_list
+          (type_identifier)))
+      (enum_variant
+        (attributes
+          (attribute_item
+            (attribute
+              (identifier)
+              (token_tree
+                (string_literal
+                  (string_content))
                 (identifier)
-                (token_tree
-                  (string_literal
-                    (string_content))
-                  (identifier)
-                  (identifier)
-                  (identifier)
-                  (identifier)))))
-          (identifier)
-          (field_declaration_list
-            (field_declaration
-              (field_identifier)
-              (primitive_type))
-            (field_declaration
-              (field_identifier)
-              (type_identifier))))))))
+                (identifier)
+                (identifier)
+                (identifier)))))
+        (identifier)
+        (field_declaration_list
+          (field_declaration
+            (field_identifier)
+            (primitive_type))
+          (field_declaration
+            (field_identifier)
+            (type_identifier)))))))
 
 ================================================================================
 Attributes and Expressions
@@ -2085,9 +2077,10 @@ pub trait A: B + C + D {
       (type_identifier)
       (type_identifier))
     (declaration_list
-      (macro_invocation
-        (identifier)
-        (token_tree))
+      (macro_invocation_item
+        (macro_invocation
+          (identifier)
+          (token_tree)))
       (function_signature_item
         (identifier)
         (parameters
