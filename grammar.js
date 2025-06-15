@@ -1520,6 +1520,7 @@ module.exports = grammar({
       $.or_pattern,
       $.const_block,
       $.macro_invocation,
+      $.box_pattern,
       '_',
     ),
 
@@ -1617,6 +1618,11 @@ module.exports = grammar({
 
     ref_pattern: $ => seq(
       'ref',
+      $._pattern,
+    ),
+
+    box_pattern: $ => seq(
+      'box',
       $._pattern,
     ),
 

@@ -71,6 +71,31 @@ match x {
           (identifier))))))
 
 ================================================================================
+Box patterns
+================================================================================
+
+match x {
+  A(box x) => x.0,
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (expression_statement
+    (match_expression
+      (identifier)
+      (match_block
+        (match_arm
+          (match_pattern
+            (tuple_struct_pattern
+              (identifier)
+              (box_pattern
+                (identifier))))
+          (field_expression
+            (identifier)
+            (integer_literal)))))))
+
+================================================================================
 Struct patterns
 ================================================================================
 
