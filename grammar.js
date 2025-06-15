@@ -965,6 +965,7 @@ module.exports = grammar({
           $.type_binding,
           $.lifetime,
           $._literal,
+          $.negative_literal,
           $.block,
         ),
         optional($.trait_bounds),
