@@ -567,6 +567,7 @@ module.exports = grammar({
         $.tuple_type,
         $.array_type,
         $.higher_ranked_trait_bound,
+        $.dynamic_type,
         alias(choice(...primitiveTypes), $.primitive_type),
       )),
       field('bounds', $.trait_bounds),
@@ -1012,6 +1013,7 @@ module.exports = grammar({
         $.function_type,
         $.unsafe_bound_type,
         $.tuple_type,
+        $.lifetime,
       )),
     ),
 

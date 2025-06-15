@@ -2443,6 +2443,12 @@ impl<T> A for B<T>
 {
 }
 
+fn g()
+where
+    dyn 'static: 'static + Copy,
+{
+}
+
 pub trait A<B> where B: C,
 {
 }
@@ -2599,6 +2605,19 @@ struct A where i32: Copy;
               (lifetime
                 (identifier)))))))
     body: (declaration_list))
+  (function_item
+    name: (identifier)
+    parameters: (parameters)
+    (where_clause
+      (where_predicate
+        left: (dynamic_type
+          trait: (lifetime
+            (identifier)))
+        bounds: (trait_bounds
+          (lifetime
+            (identifier))
+          (type_identifier))))
+    body: (block))
   (trait_item
     (visibility_modifier)
     name: (type_identifier)
