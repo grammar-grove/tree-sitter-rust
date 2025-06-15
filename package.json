@@ -1,6 +1,6 @@
 {
   "name": "tree-sitter-rust-orchard",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Grammar for Rust that aims to be closer to the actual AST",
   "repository": "https://codeberg.org/grammar-orchard/tree-sitter-rust-orchard",
   "license": "MIT",
