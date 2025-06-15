@@ -828,6 +828,7 @@ module.exports = grammar({
       $.unit_type,
       $.array_type,
       $.function_type,
+      $.unsafe_bound_type,
       $._type_identifier,
       $.macro_invocation,
       $.never_type,
@@ -888,6 +889,15 @@ module.exports = grammar({
         field('parameters', $.parameters),
       )),
       optional(seq('->', field('return_type', $._type))),
+    ),
+
+    unsafe_bound_type: $ => seq(
+      'unsafe',
+      '<',
+      sepBy1(',', $.lifetime),
+      optional(','),
+      '>',
+      field('type', $._type)
     ),
 
     tuple_type: $ => seq(
@@ -994,6 +1004,7 @@ module.exports = grammar({
         $.removed_trait_bound,
         $.generic_type,
         $.function_type,
+        $.unsafe_bound_type,
         $.tuple_type,
         $.bounded_type,
       ))),
@@ -1007,6 +1018,7 @@ module.exports = grammar({
         $.scoped_type_identifier,
         $.generic_type,
         $.function_type,
+        $.unsafe_bound_type,
         $.tuple_type,
       )),
     ),

@@ -384,3 +384,40 @@ d as *mut E<<F as E>::G>;
                   (type_identifier)
                   (type_identifier)))
               (type_identifier))))))))
+
+================================================================================
+Unsafe binders
+================================================================================
+
+pub fn my_fun() -> for<'a> fn(unsafe<'b, 'c> (&'a i32, &'b i32)) { todo!() }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_item
+    (visibility_modifier)
+    (identifier)
+    (parameters)
+    (function_type
+      (for_lifetimes
+        (lifetime
+          (identifier)))
+      (parameters
+        (unsafe_bound_type
+          (lifetime
+            (identifier))
+          (lifetime
+            (identifier))
+          (tuple_type
+            (reference_type
+              (lifetime
+                (identifier))
+              (primitive_type))
+            (reference_type
+              (lifetime
+                (identifier))
+              (primitive_type))))))
+    (block
+      (macro_invocation
+        (identifier)
+        (token_tree)))))
