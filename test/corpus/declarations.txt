@@ -2240,6 +2240,34 @@ where
     (block)))
 
 ================================================================================
+Associated types with defaults
+================================================================================
+
+pub trait TypeVisitor<I: Interner>: Sized {
+    type Result: Foo = ();
+ }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (trait_item
+    (visibility_modifier)
+    (type_identifier)
+    (type_parameters
+      (type_parameter
+        (type_identifier)
+        (trait_bounds
+          (type_identifier))))
+    (trait_bounds
+      (type_identifier))
+    (declaration_list
+      (type_item
+        (type_identifier)
+        (trait_bounds
+          (type_identifier))
+        (unit_type)))))
+
+================================================================================
 Extern types
 ================================================================================
 
