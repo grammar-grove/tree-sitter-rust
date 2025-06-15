@@ -1948,7 +1948,7 @@ trait Add<RHS=Self> {
         (type_identifier)
         (type_identifier)))
     (declaration_list
-      (associated_type
+      (type_item
         (type_identifier))
       (function_signature_item
         (identifier)
@@ -2103,13 +2103,13 @@ pub trait Graph {
     (visibility_modifier)
     (type_identifier)
     (declaration_list
-      (associated_type
+      (type_item
         (type_identifier)
         (trait_bounds
           (scoped_type_identifier
             (identifier)
             (type_identifier))))
-      (associated_type
+      (type_item
         (type_identifier)))))
 
 ================================================================================
@@ -2164,7 +2164,7 @@ where
     (visibility_modifier)
     (type_identifier)
     (declaration_list
-      (associated_type
+      (type_item
         (type_identifier)
         (type_parameters
           (lifetime_parameter
@@ -2253,7 +2253,7 @@ extern {
   (foreign_mod_item
     (extern_modifier)
     (declaration_list
-      (associated_type
+      (type_item
         (visibility_modifier)
         (type_identifier)))))
 

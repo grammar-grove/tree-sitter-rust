@@ -157,7 +157,6 @@ module.exports = grammar({
       $.function_signature_item,
       $.impl_item,
       $.trait_item,
-      $.associated_type,
       $.let_declaration,
       $.use_declaration,
       $.extern_crate_declaration,
@@ -495,9 +494,12 @@ module.exports = grammar({
       'type',
       field('name', $._type_identifier),
       field('type_parameters', optional($.type_parameters)),
+      field('bounds', optional($.trait_bounds)),
       optional($.where_clause),
-      '=',
-      field('type', $._type),
+      optional(seq(
+        '=',
+        field('type', $._type),
+      )),
       optional($.where_clause),
       ';',
     ),
@@ -601,17 +603,6 @@ module.exports = grammar({
       field('bounds', optional($.trait_bounds)),
       optional($.where_clause),
       field('body', $.declaration_list),
-    ),
-
-    associated_type: $ => seq(
-      optional(field('attributes', $.attributes)),
-      optional($.visibility_modifier),
-      'type',
-      field('name', $._type_identifier),
-      field('type_parameters', optional($.type_parameters)),
-      field('bounds', optional($.trait_bounds)),
-      optional($.where_clause),
-      ';',
     ),
 
     trait_bounds: $ => seq(
