@@ -70,6 +70,7 @@
 (line_comment) @comment
 (block_comment) @comment
 
+(line_outer_doc_comment) @comment.documentation
 (line_comment (doc_comment)) @comment.documentation
 (block_comment (doc_comment)) @comment.documentation
 
@@ -97,11 +98,13 @@
 
 (lifetime (identifier) @label)
 
+"auto" @keyword
 "as" @keyword
 "async" @keyword
 "await" @keyword
 "break" @keyword
 "const" @keyword
+"~const" @keyword
 "continue" @keyword
 "default" @keyword
 "dyn" @keyword
@@ -117,6 +120,7 @@
 "let" @keyword
 "loop" @keyword
 "macro_rules!" @keyword
+"macro" @keyword
 "match" @keyword
 "mod" @keyword
 "move" @keyword
