@@ -34,7 +34,7 @@ jobs:
             cargo install git-cliff --features gitea --version 2.9.1
           fi
       - name: Run tree-sitter generate
-        run: tree-sitter generate
+        run: tree-sitter generate --abi 14
       - name: Run tests
         run: tree-sitter test
       - name: Create release_artifacts dir

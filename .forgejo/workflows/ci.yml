@@ -34,7 +34,7 @@ jobs:
             cargo install tree-sitter-cli --version 0.25.5
           fi
       - name: Run tree-sitter generate
-        run: tree-sitter generate
+        run: tree-sitter generate --abi 14
       - name: Run tests
         run: tree-sitter test
       - name: Set up examples
