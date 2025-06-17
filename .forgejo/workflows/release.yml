@@ -7,8 +7,9 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-        fetch-depth: 0 # for changelog generation
-        fetch-tags: true # for changelog generation
+        with:
+          fetch-depth: 0 # for changelog generation
+          fetch-tags: true # for changelog generation
       - name: Install Rust
         uses: https://code.forgejo.org/msrd0/rust-toolchain@stable
         id: rust-toolchain
