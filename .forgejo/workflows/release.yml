@@ -42,7 +42,6 @@ jobs:
           mkdir release_artifacts
           touch release_artifacts/empty.txt
           git-cliff --latest > release_notes.txt
-          git log | head -n 10
           cat release_notes.txt
           {
             echo 'RELEASE_NOTES<<EOF'
