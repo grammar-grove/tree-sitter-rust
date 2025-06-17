@@ -2680,6 +2680,39 @@ struct A where i32: Copy;
           (type_identifier))))))
 
 ================================================================================
+Empty bounds in where clauses
+================================================================================
+
+pub fn empty<'b, U>()
+    where
+        U:,
+        'b:,
+{}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_item
+    (visibility_modifier)
+    (identifier)
+    (type_parameters
+      (lifetime_parameter
+        (lifetime
+          (identifier)))
+      (type_parameter
+        (type_identifier)))
+    (parameters)
+    (where_clause
+      (where_predicate
+        (type_identifier)
+        (trait_bounds))
+      (where_predicate
+        (lifetime
+          (identifier))
+        (trait_bounds)))
+    (block)))
+
+================================================================================
 External Modules
 ================================================================================
 

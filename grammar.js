@@ -114,6 +114,7 @@ module.exports = grammar({
     [$.parameters, $.tuple_struct_pattern],
     [$.visibility_modifier],
     [$.visibility_modifier, $.scoped_identifier, $.scoped_type_identifier],
+    [$.trait_bounds], // due to allowing empty bounds
   ],
 
   word: $ => $.identifier,
@@ -608,7 +609,7 @@ module.exports = grammar({
 
     trait_bounds: $ => seq(
       ':',
-      sepBy1('+', choice(
+      sepBy('+', choice(
         prec(1, seq(
           optional("~const"),
           optional("async"),
