@@ -12,6 +12,7 @@ enum TokenType {
     BLOCK_OUTER_DOC_MARKER,
     BLOCK_INNER_DOC_MARKER,
     BLOCK_COMMENT_CONTENT,
+    THREE_SLASHES,
     LINE_DOC_CONTENT,
     FRONTMATTER_START,
     FRONTMATTER_CONTENT,
@@ -187,6 +188,18 @@ static inline bool process_float_literal(TSLexer *lexer) {
 
     lexer->mark_end(lexer);
     return true;
+}
+
+static inline bool process_three_slashes(TSLexer *lexer) {
+    int count = 0;
+    for(; count < 3 && lexer->lookahead == '/'; count++) {
+        advance(lexer);
+    }
+    if (count == 3 && lexer->lookahead != '/') {
+        lexer->result_symbol = THREE_SLASHES;
+        return true;
+    }
+    return false;
 }
 
 static inline bool process_line_doc_content(TSLexer *lexer) {
@@ -470,7 +483,7 @@ bool tree_sitter_rust_orchard_external_scanner_scan(void *payload, TSLexer *lexe
         return process_float_literal(lexer);
     }
 
-    if (valid_symbols[FRONTMATTER_START]) {
+    if (valid_symbols[FRONTMATTER_START] && lexer->lookahead == '-') {
         return process_frontmatter_start(lexer, scanner);
     }
 
@@ -480,6 +493,10 @@ bool tree_sitter_rust_orchard_external_scanner_scan(void *payload, TSLexer *lexe
 
     if (valid_symbols[FRONTMATTER_END]) {
         return process_frontmatter_end(lexer, scanner);
+    }
+    
+    if (valid_symbols[THREE_SLASHES] && lexer->lookahead == '/') {
+        return process_three_slashes(lexer);
     }
 
     return false;

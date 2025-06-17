@@ -74,6 +74,7 @@ Line comments
 // Comment
 
 /// Outer line doc comment
+fn test() {}
 
 //! Inner line doc comment
 
@@ -81,9 +82,13 @@ Line comments
 
 (source_file
   (line_comment)
-  (line_comment
-    outer: (outer_doc_comment_marker)
-    doc: (doc_comment))
+  (function_item
+    attributes: (attributes
+      (line_outer_doc_comment
+        doc: (doc_comment)))
+    name: (identifier)
+    parameters: (parameters)
+    body: (block))
   (line_comment
     inner: (inner_doc_comment_marker)
     doc: (doc_comment)))
@@ -97,7 +102,9 @@ Line doc comments
 //   - Only a comment
 ///  - Outer line doc (exactly 3 slashes)
 ///
-//// - Only a comment
+let x = 1;
+
+//// - this is only a comment, not a doc one
 
 ---
 
@@ -109,12 +116,14 @@ Line doc comments
     inner: (inner_doc_comment_marker)
     doc: (doc_comment))
   (line_comment)
-  (line_comment
-    outer: (outer_doc_comment_marker)
-    doc: (doc_comment))
-  (line_comment
-    outer: (outer_doc_comment_marker)
-    doc: (doc_comment))
+  (let_declaration
+    attributes: (attributes
+      (line_outer_doc_comment
+        doc: (doc_comment))
+      (line_outer_doc_comment
+        doc: (doc_comment)))
+    pattern: (identifier)
+    value: (integer_literal))
   (line_comment))
 
 ====================================
@@ -188,10 +197,10 @@ let x; // <- immediate item after an empty line doc comment
   (block_comment
     (inner_doc_comment_marker))
   (line_comment)
-  (line_comment
-    (outer_doc_comment_marker)
-    (doc_comment))
   (let_declaration
+    (attributes
+      (line_outer_doc_comment
+        (doc_comment)))
     (identifier))
   (line_comment)
   (block_comment)

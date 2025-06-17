@@ -76,6 +76,7 @@ module.exports = grammar({
     $._outer_block_doc_comment_marker,
     $._inner_block_doc_comment_marker,
     $._block_comment_content,
+    $._three_slashes,
     $._line_doc_content,
     $._frontmatter_start,
     $.frontmatter_content,
@@ -303,7 +304,10 @@ module.exports = grammar({
     ),
 
     attributes: $ => prec.left(-3,
-      repeat1($.attribute_item)
+      repeat1(choice(
+        $.attribute_item,
+        $.line_outer_doc_comment,
+      ))
     ),
 
     inner_attribute_item: $ => seq(
@@ -1719,11 +1723,6 @@ module.exports = grammar({
 
     boolean_literal: _ => choice('true', 'false'),
 
-    comment: $ => choice(
-      $.line_comment,
-      $.block_comment,
-    ),
-
     line_comment: $ => seq(
       // All line comments start with two //
       '//',
@@ -1740,15 +1739,18 @@ module.exports = grammar({
       ),
     ),
 
-    _line_doc_comment_marker: $ => choice(
+    line_outer_doc_comment: $ => seq(
+      $._three_slashes,
       // An outer line doc comment applies to the element that it is outside of
-      field('outer', alias($._outer_line_doc_comment_marker, $.outer_doc_comment_marker)),
+      field('doc', alias($._line_doc_content, $.doc_comment)),
+    ),
+
+    _line_doc_comment_marker: $ => choice(
       // An inner line doc comment applies to the element it is inside of
       field('inner', alias($._inner_line_doc_comment_marker, $.inner_doc_comment_marker)),
     ),
 
     _inner_line_doc_comment_marker: _ => token.immediate(prec(2, '!')),
-    _outer_line_doc_comment_marker: _ => token.immediate(prec(2, '/')),
 
     block_comment: $ => seq(
       '/*',
