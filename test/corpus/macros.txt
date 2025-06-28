@@ -277,6 +277,38 @@ macro_rules! empty [
       right: (token_tree))))
 
 ================================================================================
+Macro definition with unicode characters
+================================================================================
+
+macro_rules! macro_that_defines_a_function {
+    (fn $名:ident () $体:tt) => {
+        fn $名 () $体 fn 他 () {}
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (macro_definition
+    (identifier)
+    (macro_rule
+      (token_tree_pattern
+        (token_binding_pattern
+          (metavariable)
+          (fragment_specifier))
+        (token_tree_pattern)
+        (token_binding_pattern
+          (metavariable)
+          (fragment_specifier)))
+      (token_tree
+        (metavariable)
+        (token_tree)
+        (metavariable)
+        (identifier)
+        (token_tree)
+        (token_tree)))))
+
+================================================================================
 Macro definition v2
 ================================================================================
 
