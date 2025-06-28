@@ -9,10 +9,10 @@ enum TokenType {
     RAW_STRING_LITERAL_CONTENT,
     RAW_STRING_LITERAL_END,
     FLOAT_LITERAL,
-    BLOCK_OUTER_DOC_MARKER,
+    BLOCK_OUTER_DOC_START,
+    LINE_OUTER_DOC_START,
     BLOCK_INNER_DOC_MARKER,
     BLOCK_COMMENT_CONTENT,
-    THREE_SLASHES,
     LINE_DOC_CONTENT,
     FRONTMATTER_START,
     FRONTMATTER_CONTENT,
@@ -190,14 +190,25 @@ static inline bool process_float_literal(TSLexer *lexer) {
     return true;
 }
 
-static inline bool process_three_slashes(TSLexer *lexer) {
+static inline bool process_doc_comment_start(TSLexer *lexer) {
     int count = 0;
-    for(; count < 3 && lexer->lookahead == '/'; count++) {
-        advance(lexer);
-    }
-    if (count == 3 && lexer->lookahead != '/') {
-        lexer->result_symbol = THREE_SLASHES;
-        return true;
+    advance(lexer);
+    if (lexer->lookahead == '/') {
+        for(; count < 2 && lexer->lookahead == '/'; count++) {
+            advance(lexer);
+        }
+        if (count == 2 && lexer->lookahead != '/') {
+            lexer->result_symbol = LINE_OUTER_DOC_START;
+            return true;
+        }
+    } else if (lexer->lookahead == '*') {
+        for(; count < 2 && lexer->lookahead == '*'; count++) {
+            advance(lexer);
+        }
+        if (count == 2 && lexer->lookahead != '/' && lexer->lookahead != '*') {
+            lexer->result_symbol = BLOCK_OUTER_DOC_START;
+            return true;
+        }
     }
     return false;
 }
@@ -277,22 +288,7 @@ static inline bool process_block_comment(TSLexer *lexer, const bool *valid_symbo
         advance(lexer);
         return true;
     }
-    if (valid_symbols[BLOCK_OUTER_DOC_MARKER] && first == '*') {
-        advance(lexer);
-        lexer->mark_end(lexer);
-        // If the next token is a / that means that it's an empty block comment.
-        if (lexer->lookahead == '/') {
-            return false;
-        }
-        // If the next token is a * that means that this isn't a BLOCK_OUTER_DOC_MARKER
-        // as BLOCK_OUTER_DOC_MARKER's only have 2 * not 3 or more.
-        if (lexer->lookahead != '*') {
-            lexer->result_symbol = BLOCK_OUTER_DOC_MARKER;
-            return true;
-        }
-    } else {
-        advance(lexer);
-    }
+    advance(lexer);
 
     if (valid_symbols[BLOCK_COMMENT_CONTENT]) {
         BlockCommentProcessing processing = {Continuing, 1};
@@ -449,8 +445,7 @@ bool tree_sitter_rust_orchard_external_scanner_scan(void *payload, TSLexer *lexe
 
     Scanner *scanner = (Scanner *)payload;
 
-    if (valid_symbols[BLOCK_COMMENT_CONTENT] || valid_symbols[BLOCK_INNER_DOC_MARKER] ||
-        valid_symbols[BLOCK_OUTER_DOC_MARKER]) {
+    if (valid_symbols[BLOCK_COMMENT_CONTENT] || valid_symbols[BLOCK_INNER_DOC_MARKER]) {
         return process_block_comment(lexer, valid_symbols);
     }
 
@@ -495,8 +490,8 @@ bool tree_sitter_rust_orchard_external_scanner_scan(void *payload, TSLexer *lexe
         return process_frontmatter_end(lexer, scanner);
     }
     
-    if (valid_symbols[THREE_SLASHES] && lexer->lookahead == '/') {
-        return process_three_slashes(lexer);
+    if ((valid_symbols[LINE_OUTER_DOC_START] || valid_symbols[BLOCK_OUTER_DOC_START]) && lexer->lookahead == '/') {
+        return process_doc_comment_start(lexer);
     }
 
     return false;

@@ -9,7 +9,7 @@ Block comments
 /* Comment with asterisks **/
 
 /** Outer block comment */
-
+fn test() {}
 
 /*! Inner block comment */
 /**/
@@ -19,9 +19,13 @@ Block comments
 (source_file
   (block_comment)
   (block_comment)
-  (block_comment
-    outer: (outer_doc_comment_marker)
-    doc: (doc_comment))
+  (function_item
+    attributes: (attributes
+      (block_outer_doc_comment
+        doc: (doc_comment)))
+    name: (identifier)
+    parameters: (parameters)
+    body: (block))
   (block_comment
     inner: (inner_doc_comment_marker)
     doc: (doc_comment))
@@ -135,6 +139,7 @@ Block doc comments
 
 /*   - Only a comment */
 /**  - Outer block doc (exactly) 2 asterisks */
+fn test() {}
 /*** - Only a comment */
 
 ----
@@ -147,9 +152,13 @@ Block doc comments
     inner: (inner_doc_comment_marker)
     doc: (doc_comment))
   (block_comment)
-  (block_comment
-    outer: (outer_doc_comment_marker)
-    doc: (doc_comment))
+  (function_item
+    attributes: (attributes
+      (block_outer_doc_comment
+        doc: (doc_comment)))
+    name: (identifier)
+    parameters: (parameters)
+    body: (block))
   (block_comment))
 
 =====================================
@@ -159,6 +168,7 @@ Nested doc block comments
 /*   /* */  /** */  /*! */  */
 /*!  /* */  /** */  /*! */  */
 /**  /* */  /** */  /*! */  */
+fn test() {}
 
 ----
 
@@ -167,9 +177,13 @@ Nested doc block comments
   (block_comment
     inner: (inner_doc_comment_marker)
     doc: (doc_comment))
-  (block_comment
-    outer: (outer_doc_comment_marker)
-    doc: (doc_comment)))
+  (function_item
+    attributes: (attributes
+      (block_outer_doc_comment
+        doc: (doc_comment)))
+    name: (identifier)
+    parameters: (parameters)
+    body: (block)))
 
 ====================================
 Comments degenerate cases
