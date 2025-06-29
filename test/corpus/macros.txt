@@ -348,6 +348,11 @@ pub macro my_macro_multi {
     }
 }
 
+#[rustc_builtin_macro]
+pub macro asm("assembly template", $(operands,)* $(options($(option),*))?) {
+    /* compiler built-in */
+}
+
 --------------------------------------------------------------------------------
 
 (source_file
@@ -423,4 +428,23 @@ pub macro my_macro_multi {
             (token_binding_pattern
               (metavariable)
               (fragment_specifier))))
-        (token_tree)))))
+        (token_tree))))
+  (macro_definition_v2
+    (attributes
+      (attribute_item
+        (attribute
+          (identifier))))
+    (visibility_modifier)
+    (identifier)
+    (macro_arguments_declaration
+      (string_literal
+        (string_content))
+      (token_repetition_pattern
+        (identifier))
+      (token_repetition_pattern
+        (identifier)
+        (token_tree_pattern
+          (token_repetition_pattern
+            (identifier)))))
+    (macro_body_v2
+      (block_comment))))

@@ -183,7 +183,7 @@ module.exports = grammar({
 
     macro_arguments_declaration: $ => seq(
       '(',
-      sepBy(',', $._token_pattern),
+      repeat($._token_pattern),
       ')',
     ),
 
