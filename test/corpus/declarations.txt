@@ -1930,6 +1930,30 @@ unsafe auto trait Bar { }
     (declaration_list)))
 
 ================================================================================
+Trait aliases
+================================================================================
+
+pub trait StrLike = AsRef<str>;
+pub trait StrLike2 = StrLike + Sync;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (trait_item
+    (visibility_modifier)
+    (type_identifier)
+    (generic_type
+      (type_identifier)
+      (type_arguments
+        (primitive_type))))
+  (trait_item
+    (visibility_modifier)
+    (type_identifier)
+    (bounded_type
+      (type_identifier)
+      (type_identifier))))
+
+================================================================================
 Trait declarations with optional type parameters
 ================================================================================
 

@@ -609,7 +609,10 @@ module.exports = grammar({
       field('type_parameters', optional($.type_parameters)),
       field('bounds', optional($.trait_bounds)),
       optional($.where_clause),
-      field('body', $.declaration_list),
+      choice(
+        field('body', $.declaration_list),
+        seq('=', field('alias_body',  $._type), ';'),
+      ),
     ),
 
     trait_bounds: $ => seq(
