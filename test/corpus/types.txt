@@ -251,33 +251,36 @@ type F = for<'a, 'b> fn(x: &'a A, y: &'a mut B<'i, 't>,) -> C;
           (identifier)))))
   (type_item
     (type_identifier)
-    (function_type
-      (for_lifetimes
-        (lifetime
-          (identifier))
-        (lifetime
-          (identifier)))
-      (parameters
-        (parameter
-          (identifier)
-          (reference_type
-            (lifetime
-              (identifier))
-            (type_identifier)))
-        (parameter
-          (identifier)
-          (reference_type
-            (lifetime
-              (identifier))
-            (mutable_specifier)
-            (generic_type
-              (type_identifier)
-              (type_arguments
-                (lifetime
-                  (identifier))
-                (lifetime
-                  (identifier)))))))
-      (type_identifier))))
+    (higher_ranked_trait_bound
+      (type_parameters
+        (lifetime_parameter
+          (lifetime
+            (identifier)))
+        (lifetime_parameter
+          (lifetime
+            (identifier))))
+      (function_type
+        (parameters
+          (parameter
+            (identifier)
+            (reference_type
+              (lifetime
+                (identifier))
+              (type_identifier)))
+          (parameter
+            (identifier)
+            (reference_type
+              (lifetime
+                (identifier))
+              (mutable_specifier)
+              (generic_type
+                (type_identifier)
+                (type_arguments
+                  (lifetime
+                    (identifier))
+                  (lifetime
+                    (identifier)))))))
+        (type_identifier)))))
 
 ================================================================================
 Unsafe and extern function types
@@ -354,6 +357,46 @@ type c = A<&dyn Fn(&B) -> C>;
               (type_identifier))))))))
 
 ================================================================================
+Higher-ranked trait bounds
+================================================================================
+
+pub struct Bar<'a> {
+    pub baz: &'a (dyn Unpin + for<'b> Trait<'b>),
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (struct_item
+    (visibility_modifier)
+    (type_identifier)
+    (type_parameters
+      (lifetime_parameter
+        (lifetime
+          (identifier))))
+    (field_declaration_list
+      (field_declaration
+        (visibility_modifier)
+        (field_identifier)
+        (reference_type
+          (lifetime
+            (identifier))
+          (tuple_type
+            (bounded_type
+              (dynamic_type
+                (type_identifier))
+              (higher_ranked_trait_bound
+                (type_parameters
+                  (lifetime_parameter
+                    (lifetime
+                      (identifier))))
+                (generic_type
+                  (type_identifier)
+                  (type_arguments
+                    (lifetime
+                      (identifier))))))))))))
+
+================================================================================
 Type cast expressions with generics
 ================================================================================
 
@@ -398,25 +441,27 @@ pub fn my_fun() -> for<'a> fn(unsafe<'b, 'c> (&'a i32, &'b i32)) { todo!() }
     (visibility_modifier)
     (identifier)
     (parameters)
-    (function_type
-      (for_lifetimes
-        (lifetime
-          (identifier)))
-      (parameters
-        (unsafe_bound_type
+    (higher_ranked_trait_bound
+      (type_parameters
+        (lifetime_parameter
           (lifetime
-            (identifier))
-          (lifetime
-            (identifier))
-          (tuple_type
-            (reference_type
-              (lifetime
-                (identifier))
-              (primitive_type))
-            (reference_type
-              (lifetime
-                (identifier))
-              (primitive_type))))))
+            (identifier))))
+      (function_type
+        (parameters
+          (unsafe_bound_type
+            (lifetime
+              (identifier))
+            (lifetime
+              (identifier))
+            (tuple_type
+              (reference_type
+                (lifetime
+                  (identifier))
+                (primitive_type))
+              (reference_type
+                (lifetime
+                  (identifier))
+                (primitive_type)))))))
     (block
       (macro_invocation
         (identifier)

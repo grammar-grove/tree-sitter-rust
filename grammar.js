@@ -622,7 +622,6 @@ module.exports = grammar({
           $._type
         )),
         $.lifetime,
-        $.higher_ranked_trait_bound,
       )),
     ),
 
@@ -833,6 +832,7 @@ module.exports = grammar({
       $.dynamic_type,
       $.bounded_type,
       $.removed_trait_bound,
+      $.higher_ranked_trait_bound,
       alias(choice(...primitiveTypes), $.primitive_type),
     ),
 
@@ -872,7 +872,6 @@ module.exports = grammar({
     ),
 
     function_type: $ => seq(
-      optional($.for_lifetimes),
       prec(PREC.call, seq(
         choice(
           field('trait', choice(
