@@ -40,8 +40,6 @@ jobs:
       - name: Set up examples
         run: |-
           git clone https://github.com/rust-lang-nursery/bitflags examples/bitflags --single-branch --depth=1 --filter=blob:none
-          git clone https://github.com/rust-lang/libc examples/libc --single-branch --depth=1 --filter=blob:none
-          rm -f examples/libc/ctest-next/tests/input/invalid_syntax.rs
           git clone https://github.com/rust-lang/regex examples/regex --single-branch --depth=1 --filter=blob:none
           git clone https://github.com/serde-rs/serde examples/serde --single-branch --depth=1 --filter=blob:none
           git clone https://github.com/tokio-rs/tokio examples/tokio --single-branch --depth=1 --filter=blob:none
