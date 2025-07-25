@@ -290,7 +290,7 @@ module.exports = grammar({
       prec.right(repeat1(choice(...TOKEN_TREE_NON_SPECIAL_PUNCTUATION))),
       '\'',
       'as', 'async', 'auto', 'await', 'break', 'const', 'continue', 'default', 'enum', 'fn', 'for', 'gen',
-      'if', 'impl', 'let', 'loop', 'match', 'mod', 'pub', 'return', 'static', 'struct', 'trait',
+      'if', 'impl', 'let', 'loop', 'match', 'mod', 'pub', 'return', 'raw', 'static', 'struct', 'trait',
       'type', 'union', 'unsafe', 'use', 'where', 'while',
     ),
 
@@ -1043,6 +1043,7 @@ module.exports = grammar({
       $._literal,
       prec.left($.identifier),
       alias(choice(...primitiveTypes), $.identifier),
+      alias('raw', $.identifier), // for https://github.com/tree-sitter/tree-sitter-rust/issues/277
       prec.left($._reserved_identifier),
       $.self,
       $.scoped_identifier,
@@ -1511,6 +1512,7 @@ module.exports = grammar({
     _pattern: $ => choice(
       $._literal_pattern,
       alias(choice(...primitiveTypes), $.identifier),
+      alias('raw', $.identifier), // for https://github.com/tree-sitter/tree-sitter-rust/issues/277
       $.identifier,
       $.scoped_identifier,
       $.generic_pattern,
@@ -1775,6 +1777,7 @@ module.exports = grammar({
     _path: $ => choice(
       $.self,
       alias(choice(...primitiveTypes), $.identifier),
+      alias('raw', $.identifier), // for https://github.com/tree-sitter/tree-sitter-rust/issues/277
       $.metavariable,
       $.super,
       $.crate,

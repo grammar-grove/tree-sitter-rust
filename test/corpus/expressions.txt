@@ -40,6 +40,28 @@ fn main() {
           (field_identifier))))))
 
 ================================================================================
+'raw' is a valid identifier too (issue #277)
+================================================================================
+
+fn main() {
+  foo(&raw);
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (expression_statement
+        (call_expression
+          (identifier)
+          (arguments
+            (reference_expression
+              (identifier))))))))
+
+================================================================================
 Unary operator expressions
 ================================================================================
 
