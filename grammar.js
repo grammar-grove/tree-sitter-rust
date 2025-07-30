@@ -1802,6 +1802,7 @@ module.exports = grammar({
       'default',
       'union',
       'gen',
+      'auto',
     ), $.identifier),
 
     _type_identifier: $ => alias($.identifier, $.type_identifier),
