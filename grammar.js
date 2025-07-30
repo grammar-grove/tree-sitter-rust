@@ -574,6 +574,7 @@ module.exports = grammar({
         $.array_type,
         $.higher_ranked_trait_bound,
         $.dynamic_type,
+        $.function_type,
         alias(choice(...primitiveTypes), $.primitive_type),
       )),
       field('bounds', $.trait_bounds),

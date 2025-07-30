@@ -2834,6 +2834,51 @@ struct A {
           (type_identifier))))))
 
 ================================================================================
+Function constraint in where clause
+================================================================================
+
+fn some_fun<A>(t: fn(&A))
+    where fn(&A) : for<'a> Foo<(&'a A,)>,
+{}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (type_parameters
+      (type_parameter
+        (type_identifier)))
+    (parameters
+      (parameter
+        (identifier)
+        (function_type
+          (parameters
+            (reference_type
+              (type_identifier))))))
+    (where_clause
+      (where_predicate
+        (function_type
+          (parameters
+            (reference_type
+              (type_identifier))))
+        (trait_bounds
+          (higher_ranked_trait_bound
+            (type_parameters
+              (lifetime_parameter
+                (lifetime
+                  (identifier))))
+            (generic_type
+              (type_identifier)
+              (type_arguments
+                (tuple_type
+                  (reference_type
+                    (lifetime
+                      (identifier))
+                    (type_identifier)))))))))
+    (block)))
+
+================================================================================
 Array Constraint in Where Clause
 ================================================================================
 
