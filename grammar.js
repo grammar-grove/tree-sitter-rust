@@ -565,6 +565,8 @@ module.exports = grammar({
     where_predicate: $ => seq(
       field('left', choice(
         $.lifetime,
+        // TODO: should we just include `_type` here instead of listing all those variants?
+        // quite some parse failures come from some particular kind of type needing to be added here…
         $._type_identifier,
         $.scoped_type_identifier,
         $.generic_type,
@@ -575,6 +577,7 @@ module.exports = grammar({
         $.higher_ranked_trait_bound,
         $.dynamic_type,
         $.function_type,
+        $.unit_type,
         alias(choice(...primitiveTypes), $.primitive_type),
       )),
       field('bounds', $.trait_bounds),
