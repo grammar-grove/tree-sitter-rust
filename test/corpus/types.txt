@@ -83,6 +83,7 @@ type A = B<C>;
 type D = E<F, str>;
 type G = H<'a, I>;
 type J = H<K=L>;
+pub struct G<T, K>(std::marker::PhantomData::<(T, K)>);
 
 --------------------------------------------------------------------------------
 
@@ -115,7 +116,26 @@ type J = H<K=L>;
       (type_arguments
         (type_binding
           (type_identifier)
-          (type_identifier))))))
+          (type_identifier)))))
+  (struct_item
+    (visibility_modifier)
+    (type_identifier)
+    (type_parameters
+      (type_parameter
+        (type_identifier))
+      (type_parameter
+        (type_identifier)))
+    (ordered_field_declaration_list
+      (generic_type
+        (scoped_type_identifier
+          (scoped_identifier
+            (identifier)
+            (identifier))
+          (type_identifier))
+        (type_arguments
+          (tuple_type
+            (type_identifier)
+            (type_identifier)))))))
 
 ================================================================================
 Scoped types

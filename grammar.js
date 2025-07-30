@@ -925,6 +925,7 @@ module.exports = grammar({
         $._reserved_identifier,
         $.scoped_type_identifier,
       )),
+      optional('::'), // somehow rustc accepts things like PhantomData::<T> in place of PhantomData<T>
       field('type_arguments', $.type_arguments),
     )),
 
