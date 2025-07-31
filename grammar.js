@@ -1582,7 +1582,10 @@ module.exports = grammar({
         $.generic_type_with_turbofish,
       )),
       '{',
-      sepBy(',', choice($.field_pattern, $.remaining_field_pattern)),
+      sepBy(',', choice(
+        seq(optional($.attributes), $.field_pattern),
+        $.remaining_field_pattern)
+      ),
       optional(','),
       '}',
     ),
