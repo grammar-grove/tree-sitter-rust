@@ -84,6 +84,7 @@ type D = E<F, str>;
 type G = H<'a, I>;
 type J = H<K=L>;
 pub struct G<T, K>(std::marker::PhantomData::<(T, K)>);
+pub struct H(epsilon::Foo::<>);
 
 --------------------------------------------------------------------------------
 
@@ -135,7 +136,16 @@ pub struct G<T, K>(std::marker::PhantomData::<(T, K)>);
         (type_arguments
           (tuple_type
             (type_identifier)
-            (type_identifier)))))))
+            (type_identifier))))))
+  (struct_item
+    (visibility_modifier)
+    (type_identifier)
+    (ordered_field_declaration_list
+      (generic_type_with_turbofish
+        (scoped_identifier
+          (identifier)
+          (identifier))
+        (type_arguments)))))
 
 ================================================================================
 Scoped types

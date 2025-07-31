@@ -966,7 +966,7 @@ module.exports = grammar({
 
     type_arguments: $ => seq(
       token(prec(1, '<')),
-      sepBy1(',', seq(
+      sepBy(',', seq(
         choice(
           $._type,
           $.type_binding,

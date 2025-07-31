@@ -1143,6 +1143,7 @@ Type aliases
 type Inch = u64;
 type Name<T> = Vec<T>;
 type LazyResolve = impl (FnOnce() -> Capture) + Send + Sync + UnwindSafe;
+type Bike = Vehicle<>;
 
 --------------------------------------------------------------------------------
 
@@ -1172,7 +1173,12 @@ type LazyResolve = impl (FnOnce() -> Capture) + Send + Sync + UnwindSafe;
                 (type_identifier))))
           (type_identifier))
         (type_identifier))
-      (type_identifier))))
+      (type_identifier)))
+  (type_item
+    (type_identifier)
+    (generic_type
+      (type_identifier)
+      (type_arguments))))
 
 ================================================================================
 Type alias where clauses
