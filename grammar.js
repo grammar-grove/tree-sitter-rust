@@ -98,6 +98,7 @@ module.exports = grammar({
     $._type_identifier,
     $._tokens,
     $._field_identifier,
+    $._field_identifier_or_index,
     $._non_special_token,
     $._declaration_statement,
     $._reserved_identifier,
@@ -1324,7 +1325,7 @@ module.exports = grammar({
 
     field_initializer: $ => seq(
       optional($.attributes),
-      field('field', choice($._field_identifier, $.integer_literal)),
+      field('field', $._field_identifier_or_index),
       ':',
       field('value', $._expression),
     ),
@@ -1477,10 +1478,7 @@ module.exports = grammar({
     field_expression: $ => prec(PREC.field, seq(
       field('value', $._expression),
       '.',
-      field('field', choice(
-        $._field_identifier,
-        $.integer_literal,
-      )),
+      field('field', $._field_identifier_or_index),
     )),
 
     unsafe_block: $ => seq(
@@ -1596,7 +1594,7 @@ module.exports = grammar({
       choice(
         field('name', alias($.identifier, $.shorthand_field_identifier)),
         seq(
-          field('name', $._field_identifier),
+          field('name', $._field_identifier_or_index),
           ':',
           field('pattern', $._pattern),
         ),
@@ -1815,6 +1813,7 @@ module.exports = grammar({
 
     _type_identifier: $ => alias($.identifier, $.type_identifier),
     _field_identifier: $ => alias($.identifier, $.field_identifier),
+    _field_identifier_or_index: $ => choice($._field_identifier, $.integer_literal),
 
     self: _ => 'self',
     super: _ => 'super',

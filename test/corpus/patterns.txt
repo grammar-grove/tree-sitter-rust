@@ -119,6 +119,8 @@ match todo!() {
   } => (),
 }
 
+let TupleStruct { 0: first, 1: second } = ts;
+
 --------------------------------------------------------------------------------
 
 (source_file
@@ -221,7 +223,17 @@ match todo!() {
                   (identifier)
                   (type_arguments
                     (integer_literal))))))
-          (unit_expression))))))
+          (unit_expression)))))
+  (let_declaration
+    (struct_pattern
+      (type_identifier)
+      (field_pattern
+        (integer_literal)
+        (identifier))
+      (field_pattern
+        (integer_literal)
+        (identifier)))
+    (identifier)))
 
 ================================================================================
 Ignored patterns
