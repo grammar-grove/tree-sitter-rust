@@ -113,6 +113,7 @@ module.exports = grammar({
     [$.scoped_identifier, $.scoped_type_identifier],
     [$.parameters, $._pattern],
     [$.parameters, $.tuple_struct_pattern],
+    [$.generic_type_with_turbofish, $.generic_pattern],
     [$.visibility_modifier],
     [$.visibility_modifier, $.scoped_identifier, $.scoped_type_identifier],
     [$.trait_bounds], // due to allowing empty bounds
@@ -827,6 +828,7 @@ module.exports = grammar({
       $.metavariable,
       $.pointer_type,
       $.generic_type,
+      $.generic_type_with_turbofish,
       $.scoped_type_identifier,
       $.tuple_type,
       $.unit_type,
@@ -929,7 +931,6 @@ module.exports = grammar({
         $._reserved_identifier,
         $.scoped_type_identifier,
       )),
-      optional('::'), // somehow rustc accepts things like PhantomData::<T> in place of PhantomData<T>
       field('type_arguments', $.type_arguments),
     )),
 
@@ -1578,6 +1579,7 @@ module.exports = grammar({
       field('type', choice(
         $._type_identifier,
         $.scoped_type_identifier,
+        $.generic_type_with_turbofish,
       )),
       '{',
       sepBy(',', choice($.field_pattern, $.remaining_field_pattern)),

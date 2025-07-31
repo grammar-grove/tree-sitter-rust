@@ -108,6 +108,17 @@ match y {
   Bar::T1(_, Some::<isize>(x)) => println!("{x}"),
 }
 
+match ConstGenericEnum::Bar {
+  ConstGenericEnum::<3>::Foo(field, ..) => (),
+  ConstGenericEnum::<3>::Bar => (),
+}
+
+match todo!() {
+  Bar::<3> {
+    field: Foo::<3>,
+  } => (),
+}
+
 --------------------------------------------------------------------------------
 
 (source_file
@@ -163,7 +174,54 @@ match y {
             (identifier)
             (token_tree
               (string_literal
-                (string_content)))))))))
+                (string_content))))))))
+  (expression_statement
+    (match_expression
+      (scoped_identifier
+        (identifier)
+        (identifier))
+      (match_block
+        (match_arm
+          (match_pattern
+            (tuple_struct_pattern
+              (scoped_identifier
+                (generic_type
+                  (type_identifier)
+                  (type_arguments
+                    (integer_literal)))
+                (identifier))
+              (identifier)
+              (remaining_field_pattern)))
+          (unit_expression))
+        (match_arm
+          (match_pattern
+            (scoped_identifier
+              (generic_type
+                (type_identifier)
+                (type_arguments
+                  (integer_literal)))
+              (identifier)))
+          (unit_expression)))))
+  (expression_statement
+    (match_expression
+      (macro_invocation
+        (identifier)
+        (token_tree))
+      (match_block
+        (match_arm
+          (match_pattern
+            (struct_pattern
+              (generic_type_with_turbofish
+                (type_identifier)
+                (type_arguments
+                  (integer_literal)))
+              (field_pattern
+                (field_identifier)
+                (generic_pattern
+                  (identifier)
+                  (type_arguments
+                    (integer_literal))))))
+          (unit_expression))))))
 
 ================================================================================
 Ignored patterns
