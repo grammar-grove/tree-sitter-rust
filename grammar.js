@@ -1313,6 +1313,7 @@ module.exports = grammar({
         $.shorthand_field_initializer,
         $.field_initializer,
         $.base_field_initializer,
+        alias('..', $.field_ellipsis),
       )),
       optional(','),
       '}',

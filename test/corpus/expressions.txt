@@ -454,6 +454,7 @@ Point {x: 10.0, y: 20.0};
 let a = SomeStruct { field1, field2: expression, field3, };
 let u = game::User {name: "Joe", age: 35, score: 100_000};
 let i = Instant { 0: Duration::from_millis(0) };
+Foo { x: y, z, .. } = Foo { x: 3, z: 8, a: 6 };
 
 --------------------------------------------------------------------------------
 
@@ -513,7 +514,30 @@ let i = Instant { 0: Duration::from_millis(0) };
               (identifier)
               (identifier))
             (arguments
-              (integer_literal))))))))
+              (integer_literal)))))))
+  (expression_statement
+    (assignment_expression
+      (struct_expression
+        (type_identifier)
+        (field_initializer_list
+          (field_initializer
+            (field_identifier)
+            (identifier))
+          (shorthand_field_initializer
+            (identifier))
+          (field_ellipsis)))
+      (struct_expression
+        (type_identifier)
+        (field_initializer_list
+          (field_initializer
+            (field_identifier)
+            (integer_literal))
+          (field_initializer
+            (field_identifier)
+            (integer_literal))
+          (field_initializer
+            (field_identifier)
+            (integer_literal)))))))
 
 ================================================================================
 Struct expressions with update initializers
