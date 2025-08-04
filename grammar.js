@@ -647,7 +647,7 @@ module.exports = grammar({
 
     type_parameters: $ => prec(1, seq(
       '<',
-      sepBy1(',', seq(
+      sepBy(',', seq(
         optional($.attributes),
         choice(
           $.metavariable,

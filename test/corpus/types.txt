@@ -394,6 +394,8 @@ pub struct Bar<'a> {
     pub baz: &'a (dyn Unpin + for<'b> Trait<'b>),
 }
 
+type F = for<> (C,D);
+
 --------------------------------------------------------------------------------
 
 (source_file
@@ -424,7 +426,14 @@ pub struct Bar<'a> {
                   (type_identifier)
                   (type_arguments
                     (lifetime
-                      (identifier))))))))))))
+                      (identifier)))))))))))
+  (type_item
+    (type_identifier)
+    (higher_ranked_trait_bound
+      (type_parameters)
+      (tuple_type
+        (type_identifier)
+        (type_identifier)))))
 
 ================================================================================
 Type cast expressions with generics
