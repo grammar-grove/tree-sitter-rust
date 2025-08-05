@@ -97,6 +97,7 @@ module.exports = grammar({
     $._path,
     $._type_identifier,
     $._tokens,
+    $._any_string_literal,
     $._field_identifier,
     $._field_identifier_or_index,
     $._non_special_token,
@@ -801,7 +802,7 @@ module.exports = grammar({
 
     extern_modifier: $ => seq(
       'extern',
-      optional($.string_literal),
+      optional($._any_string_literal),
     ),
 
     visibility_modifier: $ => choice(
@@ -1665,8 +1666,7 @@ module.exports = grammar({
     // Section - Literals
 
     _literal: $ => choice(
-      $.string_literal,
-      $.raw_string_literal,
+      $._any_string_literal,
       $.char_literal,
       $.boolean_literal,
       $.integer_literal,
@@ -1674,8 +1674,7 @@ module.exports = grammar({
     ),
 
     _literal_pattern: $ => choice(
-      $.string_literal,
-      $.raw_string_literal,
+      $._any_string_literal,
       $.char_literal,
       $.boolean_literal,
       $.integer_literal,
@@ -1708,6 +1707,11 @@ module.exports = grammar({
       $._raw_string_literal_start,
       alias($.raw_string_literal_content, $.string_content),
       $._raw_string_literal_end,
+    ),
+
+    _any_string_literal: $ => choice(
+      $.string_literal,
+      $.raw_string_literal,
     ),
 
     char_literal: _ => token(seq(

@@ -2775,6 +2775,46 @@ extern "C" {}
     (declaration_list)))
 
 ================================================================================
+Extern declarations with raw string literals
+================================================================================
+
+extern r#"C"# fn foo() {}
+
+extern r#"C"# {
+    fn bar();
+}
+
+type T = extern r#"C"# fn();
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_item
+    (function_modifiers
+      (extern_modifier
+        (raw_string_literal
+          (string_content))))
+    (identifier)
+    (parameters)
+    (block))
+  (foreign_mod_item
+    (extern_modifier
+      (raw_string_literal
+        (string_content)))
+    (declaration_list
+      (function_signature_item
+        (identifier)
+        (parameters))))
+  (type_item
+    (type_identifier)
+    (function_type
+      (function_modifiers
+        (extern_modifier
+          (raw_string_literal
+            (string_content))))
+      (parameters))))
+
+================================================================================
 Crate visibility
 ================================================================================
 
