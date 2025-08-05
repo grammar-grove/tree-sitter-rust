@@ -192,7 +192,7 @@ macro_rules! zero_or_one {
     };
 }
 
-macro_rules! empty [
+macro_rules ! empty [
     () => {};
 ];
 

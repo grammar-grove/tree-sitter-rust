@@ -119,7 +119,7 @@
 "in" @keyword
 "let" @keyword
 "loop" @keyword
-"macro_rules!" @keyword
+"macro_rules" @keyword
 "macro" @keyword
 "match" @keyword
 "mod" @keyword

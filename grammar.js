@@ -218,7 +218,7 @@ module.exports = grammar({
 
       return seq(
         optional(field('attributes', $.attributes)),
-        'macro_rules!',
+        'macro_rules', '!',
         field('name', choice(
           $.identifier,
           $._reserved_identifier,
