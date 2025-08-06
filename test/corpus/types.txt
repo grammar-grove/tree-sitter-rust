@@ -85,6 +85,7 @@ type G = H<'a, I>;
 type J = H<K=L>;
 pub struct G<T, K>(std::marker::PhantomData::<(T, K)>);
 pub struct H(epsilon::Foo::<>);
+type K = u8<>;
 
 --------------------------------------------------------------------------------
 
@@ -145,7 +146,12 @@ pub struct H(epsilon::Foo::<>);
         (scoped_identifier
           (identifier)
           (identifier))
-        (type_arguments)))))
+        (type_arguments))))
+  (type_item
+    (type_identifier)
+    (generic_type
+      (primitive_type)
+      (type_arguments))))
 
 ================================================================================
 Scoped types

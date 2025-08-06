@@ -283,13 +283,15 @@ module.exports = grammar({
     token_repetition: $ => seq(
       '$', '(', repeat($._tokens), ')', optional(/[^+*?]+/), choice('+', '*', '?'),
     ),
+    
+    primitive_type: $ => choice(...primitiveTypes),
 
     // Matches non-delimiter tokens common to both macro invocations and
     // definitions. This is everything except $ and metavariables (which begin
     // with $).
     _non_special_token: $ => choice(
       $._literal, $.identifier, $.mutable_specifier, $.self, $.super, $.crate,
-      alias(choice(...primitiveTypes), $.primitive_type),
+      $.primitive_type,
       prec.right(repeat1(choice(...TOKEN_TREE_NON_SPECIAL_PUNCTUATION))),
       '\'',
       'as', 'async', 'auto', 'await', 'break', 'const', 'continue', 'default', 'enum', 'fn', 'for', 'gen',
@@ -581,7 +583,7 @@ module.exports = grammar({
         $.dynamic_type,
         $.function_type,
         $.unit_type,
-        alias(choice(...primitiveTypes), $.primitive_type),
+        $.primitive_type,
       )),
       field('bounds', $.trait_bounds),
     ),
@@ -932,6 +934,7 @@ module.exports = grammar({
         $._type_identifier,
         $._reserved_identifier,
         $.scoped_type_identifier,
+        $.primitive_type,
       )),
       field('type_arguments', $.type_arguments),
     )),
