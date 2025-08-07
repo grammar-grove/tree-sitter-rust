@@ -1054,7 +1054,6 @@ module.exports = grammar({
       $._literal,
       prec.left($.identifier),
       alias(choice(...primitiveTypes), $.identifier),
-      alias('raw', $.identifier), // for https://github.com/tree-sitter/tree-sitter-rust/issues/277
       prec.left($._reserved_identifier),
       $.self,
       $.scoped_identifier,
@@ -1521,7 +1520,6 @@ module.exports = grammar({
     _pattern: $ => choice(
       $._literal_pattern,
       alias(choice(...primitiveTypes), $.identifier),
-      alias('raw', $.identifier), // for https://github.com/tree-sitter/tree-sitter-rust/issues/277
       $.identifier,
       $.scoped_identifier,
       $.generic_pattern,
@@ -1793,7 +1791,6 @@ module.exports = grammar({
     _path: $ => choice(
       $.self,
       alias(choice(...primitiveTypes), $.identifier),
-      alias('raw', $.identifier), // for https://github.com/tree-sitter/tree-sitter-rust/issues/277
       $.metavariable,
       $.super,
       $.crate,
@@ -1813,10 +1810,17 @@ module.exports = grammar({
     ),
 
     _reserved_identifier: $ => alias(choice(
-      'default',
-      'union',
-      'gen',
+      // 'async', // TODO: this should be enabled but it creates a conflict with trait bounds
       'auto',
+      'await',
+      'default',
+      // 'dyn', // TODO: this should be enabled but it creates a conflict with scoped type identifiers
+      'gen',
+      'macro_rules',
+      'raw',
+      'safe',
+      'try',
+      'union',
     ), $.identifier),
 
     _type_identifier: $ => alias($.identifier, $.type_identifier),

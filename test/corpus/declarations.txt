@@ -3066,3 +3066,67 @@ unsafe extern "C" {
         (array_type
           (primitive_type)
           (integer_literal))))))
+
+================================================================================
+Reserved identifiers
+================================================================================
+
+mod async {}
+fn auto() {}
+macro_rules! {}
+use async::auto; 
+mod await {} 
+fn default() {}
+dyn! {} 
+use gen::macro_rules; 
+mod raw {}
+fn safe() {}
+try! {} 
+use union; 
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (mod_item
+    (identifier)
+    (declaration_list))
+  (function_item
+    (identifier)
+    (parameters)
+    (block))
+  (macro_invocation_item
+    (macro_invocation
+      (identifier)
+      (token_tree)))
+  (use_declaration
+    (scoped_identifier
+      (identifier)
+      (identifier)))
+  (mod_item
+    (identifier)
+    (declaration_list))
+  (function_item
+    (identifier)
+    (parameters)
+    (block))
+  (macro_invocation_item
+    (macro_invocation
+      (identifier)
+      (token_tree)))
+  (use_declaration
+    (scoped_identifier
+      (identifier)
+      (identifier)))
+  (mod_item
+    (identifier)
+    (declaration_list))
+  (function_item
+    (identifier)
+    (parameters)
+    (block))
+  (macro_invocation_item
+    (macro_invocation
+      (identifier)
+      (token_tree)))
+  (use_declaration
+    (identifier)))
