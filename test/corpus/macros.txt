@@ -196,6 +196,13 @@ macro_rules ! empty [
     () => {};
 ];
 
+macro_rules! with_dollar_sign {
+    ($a:tt => $b:tt) => {
+        macro_rules! __with_dollar_sign { $a => $b }
+        __with_dollar_sign!($);
+    }
+}
+
 --------------------------------------------------------------------------------
 
 (source_file
@@ -274,7 +281,25 @@ macro_rules ! empty [
     name: (identifier)
     (macro_rule
       left: (token_tree_pattern)
-      right: (token_tree))))
+      right: (token_tree)))
+  (macro_definition
+    name: (identifier)
+    (macro_rule
+      left: (token_tree_pattern
+        (token_binding_pattern
+          name: (metavariable)
+          type: (fragment_specifier))
+        (token_binding_pattern
+          name: (metavariable)
+          type: (fragment_specifier)))
+      right: (token_tree
+        (identifier)
+        (identifier)
+        (token_tree
+          (metavariable)
+          (metavariable))
+        (identifier)
+        (token_tree)))))
 
 ================================================================================
 Macro definition with unicode characters

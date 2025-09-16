@@ -272,6 +272,7 @@ module.exports = grammar({
       $.token_repetition,
       $.metavariable,
       $._non_special_token,
+      prec(-1, '$'),
     ),
 
     token_tree: $ => choice(
