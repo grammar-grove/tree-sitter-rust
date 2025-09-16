@@ -71,6 +71,7 @@
 (block_comment) @comment
 
 (line_outer_doc_comment) @comment.documentation
+(block_outer_doc_comment) @comment.documentation
 (line_comment (doc_comment)) @comment.documentation
 (block_comment (doc_comment)) @comment.documentation
 
