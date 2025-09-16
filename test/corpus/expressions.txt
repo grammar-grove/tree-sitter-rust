@@ -1324,7 +1324,7 @@ h(|| -> i { j });
 Closures with typed parameters
 ================================================================================
 
-a.map(|b: usize| b.push(c));
+a.map(|#[warn(unused_parens)] b: usize| b.push(c));
 
 --------------------------------------------------------------------------------
 
@@ -1338,6 +1338,12 @@ a.map(|b: usize| b.push(c));
         (closure_expression
           (closure_parameters
             (parameter
+              (attributes
+                (attribute_item
+                  (attribute
+                    (identifier)
+                    (token_tree
+                      (identifier)))))
               (identifier)
               (primitive_type)))
           (call_expression
