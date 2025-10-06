@@ -2746,18 +2746,25 @@ pub fn empty<'b, U>()
 External Modules
 ================================================================================
 
-pub extern {
+pub extern "C" {
   pub fn napi_module_register(mod_: *mut napi_module);
 }
 
+extern {
+}
+
 extern "C" {}
+
+unsafe extern "C" {}
 
 --------------------------------------------------------------------------------
 
 (source_file
   (foreign_mod_item
     (visibility_modifier)
-    (extern_modifier)
+    (extern_modifier
+      (string_literal
+        (string_content)))
     (declaration_list
       (function_signature_item
         (visibility_modifier)
@@ -2768,6 +2775,14 @@ extern "C" {}
             (pointer_type
               (mutable_specifier)
               (type_identifier)))))))
+  (foreign_mod_item
+    (extern_modifier)
+    (declaration_list))
+  (foreign_mod_item
+    (extern_modifier
+      (string_literal
+        (string_content)))
+    (declaration_list))
   (foreign_mod_item
     (extern_modifier
       (string_literal

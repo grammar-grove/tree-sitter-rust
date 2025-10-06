@@ -1509,3 +1509,24 @@ fn main() {
               (negative_literal
                 (integer_literal))))
           (arguments))))))
+
+================================================================================
+Raw reference expression conflicts
+================================================================================
+
+some_call(&raw);
+let a = &raw const b;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (expression_statement
+    (call_expression
+      (identifier)
+      (arguments
+        (reference_expression
+          (identifier)))))
+  (let_declaration
+    (identifier)
+    (reference_expression
+      (identifier))))
