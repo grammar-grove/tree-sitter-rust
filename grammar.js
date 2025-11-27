@@ -1834,7 +1834,9 @@ module.exports = grammar({
     super: _ => 'super',
     crate: _ => 'crate',
 
-    metavariable: _ => /\$[_\p{XID_Start}][_\p{XID_Continue}]*/,
+    metavariable: _ => seq(
+      /\$\s*[_\p{XID_Start}][_\p{XID_Continue}]*/
+    ),
   },
 });
 
