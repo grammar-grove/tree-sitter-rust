@@ -101,7 +101,6 @@ module.exports = grammar({
     $._field_identifier,
     $._field_identifier_or_index,
     $._non_special_token,
-    $._declaration_statement,
     $._reserved_identifier,
     $._expression_ending_with_block,
     $._expression_ending_with_block_without_attribute,
