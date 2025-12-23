@@ -294,9 +294,9 @@ module.exports = grammar({
       $.primitive_type,
       prec.right(repeat1(choice(...TOKEN_TREE_NON_SPECIAL_PUNCTUATION))),
       '\'',
-      'as', 'async', 'auto', 'await', 'break', 'const', 'continue', 'default', 'enum', 'fn', 'for', 'gen',
-      'if', 'impl', 'let', 'loop', 'match', 'mod', 'pub', 'return', 'raw', 'static', 'struct', 'trait',
-      'type', 'union', 'unsafe', 'use', 'where', 'while',
+      'as', 'async', 'auto', 'await', 'become', 'break', 'const', 'continue', 'default', 'enum', 'fn',
+      'for', 'gen', 'if', 'impl', 'let', 'loop', 'match', 'mod', 'pub', 'return', 'raw', 'static',
+      'struct', 'trait', 'type', 'union', 'unsafe', 'use', 'where', 'while',
     ),
 
     // Section - Declarations
@@ -1052,6 +1052,7 @@ module.exports = grammar({
       $.type_cast_expression,
       $.call_expression,
       $.return_expression,
+      $.become_expression,
       $.yield_expression,
       $._literal,
       prec.left($.identifier),
@@ -1251,6 +1252,8 @@ module.exports = grammar({
       prec.left(seq('return', $._expression)),
       prec(-1, 'return'),
     ),
+
+    become_expression: $ => prec.left(seq('become', $._expression)),
 
     yield_expression: $ => choice(
       prec.left(seq('yield', $._expression)),
