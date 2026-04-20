@@ -2,6 +2,7 @@ on:
   push:
     tags: '*'
 jobs:
-  release:
-    uses: grammar-orchard/.profile/workflows/release.yml@main
+  do_release:
+    runs-on: ubuntu-with-rust-1.91
+    uses: grammar-orchard/.profile/.forgejo/workflows/release.yml@main
 
