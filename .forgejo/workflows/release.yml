@@ -3,7 +3,7 @@ on:
     tags: '*'
 jobs:
   release:
-    runs-on: ubuntu-with-rust-1.89
+    runs-on: ubuntu-with-rust-1.91
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
