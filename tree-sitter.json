@@ -24,7 +24,7 @@
     }
   ],
   "metadata": {
-    "version": "0.16.6",
+    "version": "0.16.7",
     "license": "MIT",
     "description": "Grammar for Rust that aims to be closer to the actual AST",
     "authors": [
