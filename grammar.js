@@ -621,10 +621,17 @@ module.exports = grammar({
       field('name', $._type_identifier),
       field('type_parameters', optional($.type_parameters)),
       field('bounds', optional($.trait_bounds)),
-      optional($.where_clause),
       choice(
-        field('body', $.declaration_list),
-        seq('=', field('alias_body',  $._type), ';'),
+        seq(
+          optional($.where_clause),
+          field('body', $.declaration_list),
+        ),
+        seq(
+          '=',
+          field('alias_body', $._type),
+          optional($.where_clause),
+          ';',
+        ),
       ),
     ),
 

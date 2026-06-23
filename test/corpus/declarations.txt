@@ -1941,6 +1941,7 @@ Trait aliases
 
 pub trait StrLike = AsRef<str>;
 pub trait StrLike2 = StrLike + Sync;
+pub trait WithBounds = Foo where Self: Bar;
 
 --------------------------------------------------------------------------------
 
@@ -1957,7 +1958,16 @@ pub trait StrLike2 = StrLike + Sync;
     (type_identifier)
     (bounded_type
       (type_identifier)
-      (type_identifier))))
+      (type_identifier)))
+  (trait_item
+    (visibility_modifier)
+    (type_identifier)
+    (type_identifier)
+    (where_clause
+      (where_predicate
+        (type_identifier)
+        (trait_bounds
+          (type_identifier))))))
 
 ================================================================================
 Trait declarations with optional type parameters
