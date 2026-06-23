@@ -955,6 +955,9 @@ while !done {
   done = true;
 }
 
+'a: while break 'a {}
+'a: while continue 'a {}
+
 --------------------------------------------------------------------------------
 
 (source_file
@@ -966,7 +969,23 @@ while !done {
         (expression_statement
           (assignment_expression
             left: (identifier)
-            right: (boolean_literal)))))))
+            right: (boolean_literal))))))
+  (expression_statement
+    (while_expression
+      (label
+        (identifier))
+      condition: (break_expression
+        (label
+          (identifier)))
+      body: (block)))
+  (expression_statement
+    (while_expression
+      (label
+        (identifier))
+      condition: (continue_expression
+        (label
+          (identifier)))
+      body: (block))))
 
 ================================================================================
 Loop expressions
@@ -976,6 +995,8 @@ Loop expressions
   'inner: loop {
     break 'outer;
     break true;
+    break ();
+    break a = b;
   }
 }
 
@@ -998,7 +1019,15 @@ Loop expressions
                     (identifier))))
               (expression_statement
                 (break_expression
-                  (boolean_literal))))))))))
+                  (boolean_literal)))
+              (expression_statement
+                (break_expression
+                  (unit_expression)))
+              (expression_statement
+                (break_expression
+                  (assignment_expression
+                    (identifier)
+                    (identifier)))))))))))
 
 ================================================================================
 For expressions

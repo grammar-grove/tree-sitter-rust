@@ -121,6 +121,7 @@ module.exports = grammar({
     [$.visibility_modifier],
     [$.visibility_modifier, $.scoped_identifier, $.scoped_type_identifier],
     [$.trait_bounds], // due to allowing empty bounds
+    [$.break_expression],
   ],
 
   word: $ => $.identifier,
@@ -1475,9 +1476,9 @@ module.exports = grammar({
 
     label: $ => seq('\'', $.identifier),
 
-    break_expression: $ => prec.left(seq('break', optional($.label), optional($._expression))),
+    break_expression: $ => prec(PREC.closure, seq('break', optional($.label), optional($._expression))),
 
-    continue_expression: $ => prec.left(seq('continue', optional($.label))),
+    continue_expression: $ => prec.right(seq('continue', optional($.label))),
 
     index_expression: $ => prec(PREC.call, seq($._expression, '[', $._expression, ']')),
 
