@@ -63,5 +63,3 @@ fn main() {
           (arguments
             (reference_expression
               (identifier))))))))
-
-
