@@ -241,7 +241,7 @@ typedef struct {
     unsigned nestingDepth;
 } BlockCommentProcessing;
 
-static inline void process_left_forward_slash(BlockCommentProcessing *processing, char current) {
+static inline void process_left_forward_slash(BlockCommentProcessing *processing, int32_t current) {
     if (current == '*') {
         processing->nestingDepth += 1;
     } else if (current == '/') {
@@ -251,7 +251,7 @@ static inline void process_left_forward_slash(BlockCommentProcessing *processing
     processing->state = Continuing;
 };
 
-static inline void process_left_asterisk(BlockCommentProcessing *processing, char current, TSLexer *lexer) {
+static inline void process_left_asterisk(BlockCommentProcessing *processing, int32_t current, TSLexer *lexer) {
     if (current == '*') {
         lexer->mark_end(lexer);
         processing->state = LeftAsterisk;
@@ -265,7 +265,7 @@ static inline void process_left_asterisk(BlockCommentProcessing *processing, cha
     processing->state = Continuing;
 }
 
-static inline void process_continuing(BlockCommentProcessing *processing, char current) {
+static inline void process_continuing(BlockCommentProcessing *processing, int32_t current) {
     switch (current) {
         case '/':
             processing->state = LeftForwardSlash;
