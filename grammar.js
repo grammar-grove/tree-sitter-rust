@@ -202,6 +202,7 @@ export default grammar({
     macro_rules_v2: $ => seq(
        '{',
        sepBy(',', $.macro_rule_v2),
+       optional(','),
        '}'
     ),
 
