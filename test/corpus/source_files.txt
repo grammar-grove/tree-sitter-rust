@@ -13,6 +13,7 @@ fn test() {}
 
 /*! Inner block comment */
 /**/
+/*是个*/
 
 ----
 
@@ -29,6 +30,7 @@ fn test() {}
   (block_comment
     inner: (inner_doc_comment_marker)
     doc: (doc_comment))
+  (block_comment)
   (block_comment))
 
 ============================================

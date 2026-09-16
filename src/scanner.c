@@ -277,7 +277,7 @@ static inline void process_continuing(BlockCommentProcessing *processing, char c
 }
 
 static inline bool process_block_comment(TSLexer *lexer, const bool *valid_symbols) {
-    char first = (char)lexer->lookahead;
+    int32_t first = lexer->lookahead;
     // The first character is stored so we can safely advance inside
     // these if blocks. However, because we only store one, we can only
     // safely advance 1 time. Since there's a chance that an advance could
@@ -322,7 +322,7 @@ static inline bool process_block_comment(TSLexer *lexer, const bool *valid_symbo
             // as we force an advance in the above code when we are checking if we
             // need to handle a block comment inner or outer doc comment signifier
             // node
-            first = (char)lexer->lookahead;
+            first = lexer->lookahead;
             switch (processing.state) {
                 case LeftForwardSlash:
                     process_left_forward_slash(&processing, first);
