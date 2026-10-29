@@ -47,7 +47,8 @@
     ],
     "links": {
       "repository": "https://codeberg.org/grammar-orchard/tree-sitter-rust-orchard",
-      "upstream": "https://github.com/tree-sitter/tree-sitter-rust"
+      "upstream": "https://github.com/tree-sitter/tree-sitter-rust",
+      "github_mirror": "https://github.com/grammar-orchard/tree-sitter-rust-orchard"
     }
   },
   "bindings": {
