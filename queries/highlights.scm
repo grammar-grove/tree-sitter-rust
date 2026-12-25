@@ -104,11 +104,13 @@
 "async" @keyword
 "await" @keyword
 "become" @keyword
+"bikeshed" @keyword
 "break" @keyword
 "const" @keyword
 "~const" @keyword
 "continue" @keyword
 "default" @keyword
+"do" @keyword
 "final" @keyword
 "dyn" @keyword
 "else" @keyword
@@ -141,6 +143,7 @@
 "use" @keyword
 "where" @keyword
 "while" @keyword
+"yeet" @keyword
 "yield" @keyword
 (crate) @keyword
 (mutable_specifier) @keyword
