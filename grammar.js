@@ -123,6 +123,7 @@ export default grammar({
     $.frontmatter_info_string,
     $.frontmatter_content,
     $._frontmatter_end,
+    $._arm_ampersand,
     $._error_sentinel,
   ],
 
@@ -1417,7 +1418,8 @@ export default grammar({
 
     captured_pattern: ($) => seq(choice($.identifier, alias(choice(...primitiveTypes), $.identifier)), "@", $._pattern),
 
-    reference_pattern: ($) => seq("&", optional($.mutable_specifier), $._pattern),
+    // The scanner splits a `&&` that starts a match arm, as after a block the lexer would take it for the operator.
+    reference_pattern: ($) => seq(choice("&", alias($._arm_ampersand, "&")), optional($.mutable_specifier), $._pattern),
 
     or_pattern: ($) => prec.left(-2, choice(seq($._pattern, "|", $._pattern), seq("|", $._pattern))),
 

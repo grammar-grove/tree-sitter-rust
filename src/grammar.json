@@ -10718,8 +10718,22 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "STRING",
-          "value": "&"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "&"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_arm_ampersand"
+              },
+              "named": false,
+              "value": "&"
+            }
+          ]
         },
         {
           "type": "CHOICE",
@@ -11743,6 +11757,10 @@
     {
       "type": "SYMBOL",
       "name": "_frontmatter_end"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_arm_ampersand"
     },
     {
       "type": "SYMBOL",

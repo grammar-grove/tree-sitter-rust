@@ -19,6 +19,7 @@ enum TokenType {
     FRONTMATTER_INFO_STRING,
     FRONTMATTER_CONTENT,
     FRONTMATTER_END,
+    ARM_AMPERSAND,
     ERROR_SENTINEL
 };
 
@@ -27,6 +28,9 @@ typedef struct {
     uint8_t frontmatter_dashes;
     bool frontmatter_has_info_string;
 } Scanner;
+
+// How far to look for the `=>` of a match arm.
+#define ARM_LOOKAHEAD 4096
 
 void *tree_sitter_rust_external_scanner_create() { return ts_calloc(1, sizeof(Scanner)); }
 
@@ -57,6 +61,72 @@ static inline bool is_num_char(int32_t c) { return c == '_' || iswdigit(c); }
 static inline void advance(TSLexer *lexer) { lexer->advance(lexer, false); }
 
 static inline void skip(TSLexer *lexer) { lexer->advance(lexer, true); }
+
+// Whether a `=>` follows outside brackets before anything that ends an expression, so that what is being read is the
+// pattern of a match arm.
+static bool is_before_fat_arrow(TSLexer *lexer) {
+    unsigned depth = 0;
+    for (unsigned read = 0; read < ARM_LOOKAHEAD && !lexer->eof(lexer); read++) {
+        int32_t c = lexer->lookahead;
+        advance(lexer);
+        switch (c) {
+            case '(':
+            case '[':
+            case '{':
+                depth++;
+                break;
+            case ')':
+            case ']':
+            case '}':
+                if (depth == 0) return false;
+                depth--;
+                break;
+            case ';':
+            case ',':
+                if (depth == 0) return false;
+                break;
+            case '=':
+                if (lexer->lookahead == '>' && depth == 0) return true;
+                if (lexer->lookahead == '=') advance(lexer);
+                break;
+            case '"':
+                while (!lexer->eof(lexer) && lexer->lookahead != '"') {
+                    if (lexer->lookahead == '\\') advance(lexer);
+                    advance(lexer);
+                }
+                advance(lexer);
+                break;
+            case '\'':
+                // A character literal closes after one character or an escape; a lifetime does not.
+                if (lexer->lookahead == '\\') {
+                    advance(lexer);
+                    advance(lexer);
+                    while (!lexer->eof(lexer) && lexer->lookahead != '\'' && lexer->lookahead != '\n') advance(lexer);
+                    advance(lexer);
+                } else {
+                    advance(lexer);
+                    if (lexer->lookahead == '\'') advance(lexer);
+                }
+                break;
+            case '/':
+                if (lexer->lookahead == '/') {
+                    while (!lexer->eof(lexer) && lexer->lookahead != '\n') advance(lexer);
+                } else if (lexer->lookahead == '*') {
+                    advance(lexer);
+                    while (!lexer->eof(lexer)) {
+                        int32_t previous = lexer->lookahead;
+                        advance(lexer);
+                        if (previous == '*' && lexer->lookahead == '/') break;
+                    }
+                    advance(lexer);
+                }
+                break;
+            default:
+                break;
+        }
+    }
+    return false;
+}
 
 static inline bool process_string(TSLexer *lexer) {
     bool has_content = false;
@@ -504,6 +574,16 @@ bool tree_sitter_rust_external_scanner_scan(void *payload, TSLexer *lexer, const
 
     while (iswspace(lexer->lookahead)) {
         skip(lexer);
+    }
+
+    // The first `&` of the `&&` that starts a match arm.
+    if (valid_symbols[ARM_AMPERSAND] && lexer->lookahead == '&') {
+        advance(lexer);
+        if (lexer->lookahead != '&') return false;
+        lexer->mark_end(lexer);
+        advance(lexer);
+        lexer->result_symbol = ARM_AMPERSAND;
+        return is_before_fat_arrow(lexer);
     }
 
     if (valid_symbols[RAW_STRING_LITERAL_START] &&
