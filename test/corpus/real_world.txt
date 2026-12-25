@@ -1,0 +1,300 @@
+================================================================================
+Weak keywords as type names
+================================================================================
+
+impl union {
+    fn new(a: raw, b: default) -> safe { union::new() }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (impl_item
+    (type_identifier)
+    (declaration_list
+      (function_item
+        (identifier)
+        (parameters
+          (parameter
+            (identifier)
+            (type_identifier))
+          (parameter
+            (identifier)
+            (type_identifier)))
+        (type_identifier)
+        (block
+          (call_expression
+            (scoped_identifier
+              (identifier)
+              (identifier))
+            (arguments)))))))
+
+================================================================================
+Macro invocation and bounded trait object in where clauses
+================================================================================
+
+struct S
+where
+    mac!(Self): Send,
+    dyn A + 'static: A;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (struct_item
+    (type_identifier)
+    (where_clause
+      (where_predicate
+        (macro_invocation
+          (identifier)
+          (token_tree
+            (identifier)))
+        (trait_bounds
+          (type_identifier)))
+      (where_predicate
+        (bounded_type
+          (dynamic_type
+            (type_identifier))
+          (lifetime
+            (identifier)))
+        (trait_bounds
+          (type_identifier))))))
+
+================================================================================
+Lone dollar in a macro matcher
+================================================================================
+
+macro_rules! m {
+    ($mode:ident, $) => { 1 };
+    ([$] => $x:tt) => {};
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (macro_definition
+    (identifier)
+    (macro_rule
+      (token_tree_pattern
+        (token_binding_pattern
+          (metavariable)
+          (fragment_specifier)))
+      (token_tree
+        (integer_literal)))
+    (macro_rule
+      (token_tree_pattern
+        (token_tree_pattern)
+        (token_binding_pattern
+          (metavariable)
+          (fragment_specifier)))
+      (token_tree))))
+
+================================================================================
+Turbofish on the trait of an impl
+================================================================================
+
+impl Trait::<isize> for S {}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (impl_item
+    (generic_type_with_turbofish
+      (type_identifier)
+      (type_arguments
+        (primitive_type)))
+    (type_identifier)
+    (declaration_list)))
+
+================================================================================
+Const trait, const impl and const bounds
+================================================================================
+
+pub const trait Clone: [const] Destruct {}
+const unsafe trait A: const PartialEq {}
+const impl<T: [const] Destruct> Default for S<T> {}
+const unsafe impl Allocator for Global {}
+const unsafe fn f() {}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (trait_item
+    (visibility_modifier)
+    (type_identifier)
+    (trait_bounds
+      (conditional_const_bound
+        (type_identifier)))
+    (declaration_list))
+  (trait_item
+    (type_identifier)
+    (trait_bounds
+      (type_identifier))
+    (declaration_list))
+  (impl_item
+    (type_parameters
+      (type_parameter
+        (type_identifier)
+        (trait_bounds
+          (conditional_const_bound
+            (type_identifier)))))
+    (type_identifier)
+    (generic_type
+      (type_identifier)
+      (type_arguments
+        (type_identifier)))
+    (declaration_list))
+  (impl_item
+    (type_identifier)
+    (type_identifier)
+    (declaration_list))
+  (function_item
+    (function_modifiers)
+    (identifier)
+    (parameters)
+    (block)))
+
+================================================================================
+Restricted trait implementations
+================================================================================
+
+pub impl(self) trait A {}
+pub(crate) impl(in crate::os) const unsafe trait B {}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (trait_item
+    (visibility_modifier)
+    (impl_restriction
+      (self))
+    (type_identifier)
+    (declaration_list))
+  (trait_item
+    (visibility_modifier
+      (crate))
+    (impl_restriction
+      (scoped_identifier
+        (crate)
+        (identifier)))
+    (type_identifier)
+    (declaration_list)))
+
+================================================================================
+Qualified functions next to const impls
+================================================================================
+
+const unsafe fn f() {}
+pub const unsafe extern "C" fn g() {}
+unsafe impl Send for S {}
+unsafe auto trait T {}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_item
+    (function_modifiers)
+    (identifier)
+    (parameters)
+    (block))
+  (function_item
+    (visibility_modifier)
+    (function_modifiers
+      (extern_modifier
+        (string_literal
+          (string_content))))
+    (identifier)
+    (parameters)
+    (block))
+  (impl_item
+    (type_identifier)
+    (type_identifier)
+    (declaration_list))
+  (trait_item
+    (type_identifier)
+    (declaration_list)))
+
+================================================================================
+Conditionally const impl Trait
+================================================================================
+
+fn f(p: impl [const] FnOnce(T) -> bool + [const] Destruct) {}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (bounded_type
+          (abstract_type
+            (conditional_const_bound
+              (function_type
+                (type_identifier)
+                (parameters
+                  (type_identifier))
+                (primitive_type))))
+          (conditional_const_bound
+            (type_identifier)))))
+    (block)))
+
+================================================================================
+Const closures
+================================================================================
+
+fn f() {
+    a.map(const |x| x * 2).map_err(const || 1);
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (expression_statement
+        (call_expression
+          (field_expression
+            (call_expression
+              (field_expression
+                (identifier)
+                (field_identifier))
+              (arguments
+                (closure_expression
+                  (closure_parameters
+                    (identifier))
+                  (binary_expression
+                    (identifier)
+                    (integer_literal)))))
+            (field_identifier))
+          (arguments
+            (closure_expression
+              (closure_parameters)
+              (integer_literal))))))))
+
+================================================================================
+Inferred types in a function pointer cast
+================================================================================
+
+fn f() {
+    a as fn(&_) -> _;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (expression_statement
+        (type_cast_expression
+          (identifier)
+          (function_type
+            (parameters
+              (reference_type
+                (type_identifier)))
+            (type_identifier)))))))

@@ -21,6 +21,12 @@ This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg
 pins it by commit. Versions are GitHub tags and releases; it is not published to any package registry. To release, raise
 `metadata.version` in `tree-sitter.json`: CI tags it once the checks pass on `main`.
 
+## Known limitations
+
+- A `&&` pattern that directly follows a block-bodied match arm with no comma (`A => {}` then `&&B => {}`) is read as
+  the `&&` operator.
+- Some nightly syntax is not parsed: `final fn`, `super let` and attributes on function pointer parameters.
+
 ## Develop
 
 Install [mise](https://mise.jdx.dev) and a C compiler, then:

@@ -146,7 +146,6 @@ export default grammar({
     [$._type, $._pattern],
     [$.unit_type, $.tuple_pattern],
     [$.scoped_identifier, $.scoped_type_identifier],
-    [$.parameters, $._pattern],
     [$.parameters, $.tuple_struct_pattern],
     [$.generic_type_with_turbofish, $.generic_pattern],
     [$.visibility_modifier],
@@ -236,6 +235,7 @@ export default grammar({
         $.token_binding_pattern,
         $.metavariable,
         $._non_special_token,
+        prec(-1, "$"),
       ),
 
     token_tree_pattern: ($) =>
@@ -540,6 +540,8 @@ export default grammar({
             $.function_type,
             $.unit_type,
             $.primitive_type,
+            $.macro_invocation,
+            $.bounded_type,
           ),
         ),
         field("bounds", $.trait_bounds),
@@ -550,14 +552,18 @@ export default grammar({
         1,
         seq(
           optional(field("attributes", $.attributes)),
-          optional("unsafe"),
+          // shared with functions so that `const unsafe` needs no lookahead: `const impl`, `unsafe impl`
+          optional($._item_modifiers),
           "impl",
           field("type_parameters", optional($.type_parameters)),
           optional(
             seq(
               optional("const"),
               optional("!"),
-              field("trait", choice($._type_identifier, $.scoped_type_identifier, $.generic_type)),
+              field(
+                "trait",
+                choice($._type_identifier, $.scoped_type_identifier, $.generic_type, $.generic_type_with_turbofish),
+              ),
               "for",
             ),
           ),
@@ -571,7 +577,8 @@ export default grammar({
       seq(
         optional(field("attributes", $.attributes)),
         optional($.visibility_modifier),
-        optional("unsafe"),
+        optional($.impl_restriction),
+        optional($._item_modifiers),
         optional("auto"),
         "trait",
         field("name", $._type_identifier),
@@ -583,15 +590,26 @@ export default grammar({
         ),
       ),
 
+    // `pub impl(crate) trait`: who may implement the trait.
+    impl_restriction: ($) => seq("impl", "(", choice($.self, $.super, $.crate, seq("in", $._path)), ")"),
+
     trait_bounds: ($) =>
       seq(
         ":",
-        sepBy("+", choice(prec(1, seq(optional("~const"), optional("async"), optional("!"), $._type)), $.lifetime)),
+        sepBy(
+          "+",
+          choice(
+            prec(1, seq(optional(choice("const", "~const")), optional("async"), optional("!"), $._type)),
+            $.lifetime,
+          ),
+        ),
       ),
 
     higher_ranked_trait_bound: ($) => seq("for", field("type_parameters", $.type_parameters), field("type", $._type)),
 
     removed_trait_bound: ($) => seq("?", $._type),
+
+    conditional_const_bound: ($) => seq("[", "const", "]", $._type),
 
     type_parameters: ($) =>
       prec(
@@ -665,7 +683,7 @@ export default grammar({
     parameters: ($) =>
       seq(
         "(",
-        sepBy(",", seq(choice($.parameter, $.self_parameter, $.variadic_parameter, "_", $._type))),
+        sepBy(",", seq(choice($.parameter, $.self_parameter, $.variadic_parameter, $._type))),
         optional(","),
         ")",
       ),
@@ -718,11 +736,16 @@ export default grammar({
         $.function_type,
         $.unsafe_bound_type,
         $._type_identifier,
+        // weak keywords name types too: `union`, `raw`, `default`, ...
+        alias($._reserved_identifier, $.type_identifier),
         $.macro_invocation,
         $.never_type,
         $.dynamic_type,
         $.bounded_type,
         $.removed_trait_bound,
+        $.conditional_const_bound,
+        // an inferred type: `&_`, `fn(_) -> _`
+        prec(-1, alias("_", $.type_identifier)),
         $.higher_ranked_trait_bound,
         alias(choice(...primitiveTypes), $.primitive_type),
       ),
@@ -830,6 +853,7 @@ export default grammar({
               $._type_identifier,
               $.scoped_type_identifier,
               $.removed_trait_bound,
+              $.conditional_const_bound,
               $.generic_type,
               $.function_type,
               $.unsafe_bound_type,
@@ -1216,6 +1240,7 @@ export default grammar({
       prec(
         PREC.closure,
         seq(
+          optional("const"),
           optional("static"),
           optional("async"),
           optional("move"),

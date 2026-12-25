@@ -422,6 +422,10 @@
         "named": true
       },
       {
+        "type": "conditional_const_bound",
+        "named": true
+      },
+      {
         "type": "dynamic_type",
         "named": true
       },
@@ -501,6 +505,10 @@
         "types": [
           {
             "type": "bounded_type",
+            "named": true
+          },
+          {
+            "type": "conditional_const_bound",
             "named": true
           },
           {
@@ -1443,6 +1451,21 @@
           }
         ]
       }
+    }
+  },
+  {
+    "type": "conditional_const_bound",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "_type",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -2868,6 +2891,10 @@
             "named": true
           },
           {
+            "type": "generic_type_with_turbofish",
+            "named": true
+          },
+          {
             "type": "scoped_type_identifier",
             "named": true
           },
@@ -2904,6 +2931,41 @@
       "types": [
         {
           "type": "where_clause",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "impl_restriction",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "crate",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "metavariable",
+          "named": true
+        },
+        {
+          "type": "scoped_identifier",
+          "named": true
+        },
+        {
+          "type": "self",
+          "named": true
+        },
+        {
+          "type": "super",
           "named": true
         }
       ]
@@ -4971,6 +5033,10 @@
       "required": false,
       "types": [
         {
+          "type": "impl_restriction",
+          "named": true
+        },
+        {
           "type": "visibility_modifier",
           "named": true
         },
@@ -5801,6 +5867,10 @@
             "named": true
           },
           {
+            "type": "bounded_type",
+            "named": true
+          },
+          {
             "type": "dynamic_type",
             "named": true
           },
@@ -5818,6 +5888,10 @@
           },
           {
             "type": "lifetime",
+            "named": true
+          },
+          {
+            "type": "macro_invocation",
             "named": true
           },
           {
