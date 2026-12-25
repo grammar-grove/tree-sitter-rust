@@ -63,9 +63,10 @@ static inline void advance(TSLexer *lexer) { lexer->advance(lexer, false); }
 static inline void skip(TSLexer *lexer) { lexer->advance(lexer, true); }
 
 // Whether a `=>` follows outside brackets before anything that ends an expression, so that what is being read is the
-// pattern of a match arm.
+// pattern of a match arm. The commas of `::<A, B>` end nothing.
 static bool is_before_fat_arrow(TSLexer *lexer) {
     unsigned depth = 0;
+    unsigned angles = 0;
     for (unsigned read = 0; read < ARM_LOOKAHEAD && !lexer->eof(lexer); read++) {
         int32_t c = lexer->lookahead;
         advance(lexer);
@@ -82,8 +83,28 @@ static bool is_before_fat_arrow(TSLexer *lexer) {
                 depth--;
                 break;
             case ';':
-            case ',':
                 if (depth == 0) return false;
+                break;
+            case ',':
+                if (depth == 0 && angles == 0) return false;
+                break;
+            case ':':
+                if (lexer->lookahead != ':') break;
+                advance(lexer);
+                if (lexer->lookahead == '<') {
+                    advance(lexer);
+                    angles++;
+                }
+                break;
+            case '<':
+                if (angles > 0) angles++;
+                break;
+            case '>':
+                if (angles > 0) angles--;
+                break;
+            case '-':
+                // The `>` of a `->` closes no angle bracket.
+                if (lexer->lookahead == '>') advance(lexer);
                 break;
             case '=':
                 if (lexer->lookahead == '>' && depth == 0) return true;
