@@ -1607,7 +1607,7 @@ export default grammar({
       '{',
       sepBy(',', choice(
         seq(optional($.attributes), $.field_pattern),
-        $.remaining_field_pattern)
+        seq(optional($.attributes), $.remaining_field_pattern))
       ),
       optional(','),
       '}',
