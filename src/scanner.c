@@ -16,6 +16,7 @@ enum TokenType {
     BLOCK_COMMENT_CONTENT,
     LINE_DOC_CONTENT,
     FRONTMATTER_START,
+    FRONTMATTER_INFO_STRING,
     FRONTMATTER_CONTENT,
     FRONTMATTER_END,
     ERROR_SENTINEL
@@ -24,6 +25,7 @@ enum TokenType {
 typedef struct {
     uint8_t opening_hash_count;
     uint8_t frontmatter_dashes;
+    bool frontmatter_has_info_string;
 } Scanner;
 
 void *tree_sitter_rust_orchard_external_scanner_create() { return ts_calloc(1, sizeof(Scanner)); }
@@ -34,15 +36,19 @@ unsigned tree_sitter_rust_orchard_external_scanner_serialize(void *payload, char
     Scanner *scanner = (Scanner *)payload;
     buffer[0] = (char)scanner->opening_hash_count;
     buffer[1] = (char)scanner->frontmatter_dashes;
-    return 2;
+    buffer[2] = (char)scanner->frontmatter_has_info_string;
+    return 3;
 }
 
 void tree_sitter_rust_orchard_external_scanner_deserialize(void *payload, const char *buffer, unsigned length) {
     Scanner *scanner = (Scanner *)payload;
     scanner->opening_hash_count = 0;
-    if (length == 2) {
+    scanner->frontmatter_dashes = 0;
+    scanner->frontmatter_has_info_string = false;
+    if (length == 3) {
         scanner->opening_hash_count = buffer[0];
         scanner->frontmatter_dashes = buffer[1];
+        scanner->frontmatter_has_info_string = buffer[2];
     }
 }
 
@@ -357,13 +363,35 @@ static inline bool process_frontmatter_start(TSLexer *lexer, Scanner *scanner) {
         scanner->frontmatter_dashes = amount;
         lexer->result_symbol = FRONTMATTER_START;
 
-        // parse optional info string after the initial fence
-        while (lexer->lookahead != '\n' && !lexer->eof(lexer)) {
+        while (!lexer->eof(lexer) && iswspace(lexer->lookahead) && lexer->lookahead != '\n') {
             advance(lexer);
         }
-        advance(lexer);
+
+        // parse optional info string after the initial fence
+        if (lexer->eof(lexer) || lexer->lookahead == '\n') {
+            scanner->frontmatter_has_info_string = false;
+            advance(lexer);
+        } else {
+            scanner->frontmatter_has_info_string = true;
+        }
 
         return true;
+    }
+}
+
+static inline bool process_frontmatter_info_string(TSLexer *lexer, Scanner *scanner) {
+    if (scanner->frontmatter_has_info_string) {
+        while (!lexer->eof(lexer) && lexer->lookahead != '\n') {
+            advance(lexer);
+        }
+
+        lexer->result_symbol = FRONTMATTER_INFO_STRING;
+        lexer->mark_end(lexer);
+
+        advance(lexer);
+        return true;
+    } else {
+        return false;
     }
 }
 
@@ -485,6 +513,12 @@ bool tree_sitter_rust_orchard_external_scanner_scan(void *payload, TSLexer *lexe
 
     if (valid_symbols[FRONTMATTER_START] && lexer->lookahead == '-') {
         return process_frontmatter_start(lexer, scanner);
+    }
+
+    if (valid_symbols[FRONTMATTER_INFO_STRING]) {
+        if (process_frontmatter_info_string(lexer, scanner)) {
+            return true;
+        }
     }
 
     if (valid_symbols[FRONTMATTER_CONTENT]) {
