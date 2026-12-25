@@ -264,12 +264,16 @@ macro_rules ! macro_with_whitespace {
             (token_repetition_pattern
               (token_binding_pattern
                 name: (metavariable)
-                type: (fragment_specifier))))))
+                type: (fragment_specifier))
+              (repetition_separator)))
+          (repetition_separator)))
       right: (token_tree
         (token_repetition
           (token_repetition
             (metavariable)
-            (metavariable))))))
+            (metavariable)
+            (repetition_separator))
+          (repetition_separator)))))
   (macro_definition
     name: (identifier)
     (macro_rule
@@ -277,10 +281,12 @@ macro_rules ! macro_with_whitespace {
         (token_repetition_pattern
           (token_binding_pattern
             name: (metavariable)
-            type: (fragment_specifier))))
+            type: (fragment_specifier))
+          (repetition_separator)))
       right: (token_tree
         (token_repetition
-          (metavariable)))))
+          (metavariable)
+          (repetition_separator)))))
   (macro_definition
     name: (identifier)
     (macro_rule
@@ -480,7 +486,8 @@ pub macro asm("assembly template", $(operands,)* $(options($(option),*))?) {
           (token_repetition_pattern
             (token_binding_pattern
               (metavariable)
-              (fragment_specifier))))
+              (fragment_specifier))
+            (repetition_separator)))
         (token_tree))))
   (macro_definition_v2
     (attributes
@@ -498,7 +505,8 @@ pub macro asm("assembly template", $(operands,)* $(options($(option),*))?) {
         (identifier)
         (token_tree_pattern
           (token_repetition_pattern
-            (identifier)))))
+            (identifier)
+            (repetition_separator)))))
     (macro_body_v2
       (block_comment))))
 
@@ -588,3 +596,46 @@ usize!(2);
       (identifier)
       (token_tree
         (integer_literal)))))
+
+================================================================================
+Macro repetition separators
+================================================================================
+
+macro_rules! m {
+    ($($k:expr => $v:expr);*) => { f($($k),*) };
+    ($($x:tt)*) => { g!($($x) => +) };
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (macro_definition
+    name: (identifier)
+    (macro_rule
+      left: (token_tree_pattern
+        (token_repetition_pattern
+          (token_binding_pattern
+            name: (metavariable)
+            type: (fragment_specifier))
+          (token_binding_pattern
+            name: (metavariable)
+            type: (fragment_specifier))
+          (repetition_separator)))
+      right: (token_tree
+        (identifier)
+        (token_tree
+          (token_repetition
+            (metavariable)
+            (repetition_separator)))))
+    (macro_rule
+      left: (token_tree_pattern
+        (token_repetition_pattern
+          (token_binding_pattern
+            name: (metavariable)
+            type: (fragment_specifier))))
+      right: (token_tree
+        (identifier)
+        (token_tree
+          (token_repetition
+            (metavariable)
+            (repetition_separator)))))))

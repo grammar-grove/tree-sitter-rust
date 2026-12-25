@@ -264,8 +264,12 @@ export default grammar({
     )),
 
     token_repetition_pattern: $ => seq(
-      '$', '(', repeat($._token_pattern), ')', optional(/[^+*?]+/), choice('+', '*', '?'),
+      '$', '(', repeat($._token_pattern), ')', optional($.repetition_separator), choice('+', '*', '?'),
     ),
+
+    // The token between a repetition's parentheses and its operator, such
+    // as the `,` of `$($x),*`.
+    repetition_separator: _ => /[^+*?\s]+/,
 
     fragment_specifier: _ => choice(
       'block', 'expr', 'expr_2021', 'ident', 'item', 'lifetime', 'literal', 'meta', 'pat',
@@ -287,7 +291,7 @@ export default grammar({
     ),
 
     token_repetition: $ => seq(
-      '$', '(', repeat($._tokens), ')', optional(/[^+*?]+/), choice('+', '*', '?'),
+      '$', '(', repeat($._tokens), ')', optional($.repetition_separator), choice('+', '*', '?'),
     ),
     
     primitive_type: $ => choice(...primitiveTypes),
