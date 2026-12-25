@@ -28,11 +28,11 @@ typedef struct {
     bool frontmatter_has_info_string;
 } Scanner;
 
-void *tree_sitter_rust_orchard_external_scanner_create() { return ts_calloc(1, sizeof(Scanner)); }
+void *tree_sitter_rust_external_scanner_create() { return ts_calloc(1, sizeof(Scanner)); }
 
-void tree_sitter_rust_orchard_external_scanner_destroy(void *payload) { ts_free((Scanner *)payload); }
+void tree_sitter_rust_external_scanner_destroy(void *payload) { ts_free((Scanner *)payload); }
 
-unsigned tree_sitter_rust_orchard_external_scanner_serialize(void *payload, char *buffer) {
+unsigned tree_sitter_rust_external_scanner_serialize(void *payload, char *buffer) {
     Scanner *scanner = (Scanner *)payload;
     buffer[0] = (char)scanner->opening_hash_count;
     buffer[1] = (char)scanner->frontmatter_dashes;
@@ -40,7 +40,7 @@ unsigned tree_sitter_rust_orchard_external_scanner_serialize(void *payload, char
     return 3;
 }
 
-void tree_sitter_rust_orchard_external_scanner_deserialize(void *payload, const char *buffer, unsigned length) {
+void tree_sitter_rust_external_scanner_deserialize(void *payload, const char *buffer, unsigned length) {
     Scanner *scanner = (Scanner *)payload;
     scanner->opening_hash_count = 0;
     scanner->frontmatter_dashes = 0;
@@ -445,7 +445,7 @@ static inline bool process_frontmatter_end(TSLexer *lexer, Scanner *scanner) {
     return true;
 }
 
-bool tree_sitter_rust_orchard_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
+bool tree_sitter_rust_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     // The documentation states that if the lexical analysis fails for some reason
     // they will mark every state as valid and pass it to the external scanner
     // However, we can't do anything to help them recover in that case so we
