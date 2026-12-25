@@ -109,6 +109,7 @@
 "~const" @keyword
 "continue" @keyword
 "default" @keyword
+"final" @keyword
 "dyn" @keyword
 "else" @keyword
 "enum" @keyword

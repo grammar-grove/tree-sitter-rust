@@ -1,0 +1,435 @@
+================================================================================
+A primitive type name bound with `@`
+================================================================================
+
+fn f() {
+match s {
+    str @ "a" => str,
+    _ => "",
+}
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (expression_statement
+        (match_expression
+          (identifier)
+          (match_block
+            (match_arm
+              (match_pattern
+                (captured_pattern
+                  (identifier)
+                  (string_literal
+                    (string_content))))
+              (identifier))
+            (match_arm
+              (match_pattern)
+              (string_literal))))))))
+
+================================================================================
+A turbofish type in a where clause
+================================================================================
+
+struct S
+where
+    Assert::<true>: IsTrue;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (struct_item
+    (type_identifier)
+    (where_clause
+      (where_predicate
+        (generic_type_with_turbofish
+          (type_identifier)
+          (type_arguments
+            (boolean_literal)))
+        (trait_bounds
+          (type_identifier))))))
+
+================================================================================
+A trailing `+` in trait bounds
+================================================================================
+
+trait T: A<B> +
+    C<D> +
+{
+}
+fn f<F>() where F: A + 'a, {}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (trait_item
+    (type_identifier)
+    (trait_bounds
+      (generic_type
+        (type_identifier)
+        (type_arguments
+          (type_identifier)))
+      (generic_type
+        (type_identifier)
+        (type_arguments
+          (type_identifier))))
+    (declaration_list))
+  (function_item
+    (identifier)
+    (type_parameters
+      (type_parameter
+        (type_identifier)))
+    (parameters)
+    (where_clause
+      (where_predicate
+        (type_identifier)
+        (trait_bounds
+          (type_identifier)
+          (lifetime
+            (identifier)))))
+    (block)))
+
+================================================================================
+Async closure bounds in `impl`
+================================================================================
+
+async fn f(g: impl async Fn(i32) -> i32) {}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_item
+    (function_modifiers)
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (abstract_type
+          (function_type
+            (type_identifier)
+            (parameters
+              (primitive_type))
+            (primitive_type)))))
+    (block)))
+
+================================================================================
+Attributes on function pointer and closure parameters
+================================================================================
+
+type F = fn(#[a] u8, #[b] ...);
+fn f() {
+    let g = |#[a] W(x), #[b] y| ();
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (type_item
+    (type_identifier)
+    (function_type
+      (parameters
+        (attributes
+          (attribute_item
+            (attribute
+              (identifier))))
+        (primitive_type)
+        (variadic_parameter
+          (attributes
+            (attribute_item
+              (attribute
+                (identifier))))))))
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (closure_expression
+          (closure_parameters
+            (attributes
+              (attribute_item
+                (attribute
+                  (identifier))))
+            (tuple_struct_pattern
+              (identifier)
+              (identifier))
+            (attributes
+              (attribute_item
+                (attribute
+                  (identifier))))
+            (identifier))
+          (unit_expression))))))
+
+================================================================================
+`final` functions and `super let`
+================================================================================
+
+trait T {
+    final fn f(&self) {}
+}
+fn g() {
+    super let x = 1;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (trait_item
+    (type_identifier)
+    (declaration_list
+      (function_item
+        (function_modifiers)
+        (identifier)
+        (parameters
+          (self_parameter
+            (self)))
+        (block))))
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (super)
+        (identifier)
+        (integer_literal)))))
+
+================================================================================
+Specialized and generic associated items
+================================================================================
+
+impl T for U {
+    default type A = B;
+    default const C: u8 = 0;
+    const D<const N: u32>: u32 = N where u32: Copy;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (impl_item
+    (type_identifier)
+    (type_identifier)
+    (declaration_list
+      (type_item
+        (type_identifier)
+        (type_identifier))
+      (const_item
+        (identifier)
+        (primitive_type)
+        (integer_literal))
+      (const_item
+        (identifier)
+        (type_parameters
+          (const_parameter
+            (identifier)
+            (primitive_type)))
+        (primitive_type)
+        (identifier)
+        (where_clause
+          (where_predicate
+            (primitive_type)
+            (trait_bounds
+              (type_identifier))))))))
+
+================================================================================
+Associated constant bindings
+================================================================================
+
+fn f<T: Trait<N = 3, M = { 1 }, K = const { 2 }>>() {}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (type_parameters
+      (type_parameter
+        (type_identifier)
+        (trait_bounds
+          (generic_type
+            (type_identifier)
+            (type_arguments
+              (type_binding
+                (type_identifier)
+                (integer_literal))
+              (type_binding
+                (type_identifier)
+                (block
+                  (integer_literal)))
+              (type_binding
+                (type_identifier)
+                (const_block
+                  (block
+                    (integer_literal)))))))))
+    (parameters)
+    (block)))
+
+================================================================================
+Return type notation
+================================================================================
+
+fn f<T>()
+where
+    T::method(..): Send,
+    T: for<'a> Trait<'a, late(..): Send>,
+{
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (type_parameters
+      (type_parameter
+        (type_identifier)))
+    (parameters)
+    (where_clause
+      (where_predicate
+        (return_type_notation
+          (scoped_type_identifier
+            (identifier)
+            (type_identifier)))
+        (trait_bounds
+          (type_identifier)))
+      (where_predicate
+        (type_identifier)
+        (trait_bounds
+          (higher_ranked_trait_bound
+            (type_parameters
+              (lifetime_parameter
+                (lifetime
+                  (identifier))))
+            (generic_type
+              (type_identifier)
+              (type_arguments
+                (lifetime
+                  (identifier))
+                (return_type_notation
+                  (type_identifier))
+                (trait_bounds
+                  (type_identifier))))))))
+    (block)))
+
+================================================================================
+Nightly blocks and expressions
+================================================================================
+
+fn f() {
+    do yeet 1;
+    async gen { yield 1 };
+    x.match {
+        _ => {}
+    };
+    try bikeshed Option<u8> { 1 };
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (expression_statement
+        (yeet_expression
+          (integer_literal)))
+      (expression_statement
+        (async_block
+          (block
+            (yield_expression
+              (integer_literal)))))
+      (empty_statement)
+      (expression_statement
+        (postfix_match_expression
+          (identifier)
+          (match_block
+            (match_arm
+              (match_pattern)
+              (block)))))
+      (expression_statement
+        (try_block
+          (generic_type
+            (type_identifier)
+            (type_arguments
+              (primitive_type)))
+          (block
+            (integer_literal))))
+      (empty_statement))))
+
+================================================================================
+A string as a macro repetition separator
+================================================================================
+
+macro_rules! m {
+    ($($x:literal)*) => { concat!($($x)", "*) };
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (macro_definition
+    (identifier)
+    (macro_rule
+      (token_tree_pattern
+        (token_repetition_pattern
+          (token_binding_pattern
+            (metavariable)
+            (fragment_specifier))))
+      (token_tree
+        (identifier)
+        (token_tree
+          (token_repetition
+            (metavariable)
+            (repetition_separator)))))))
+
+================================================================================
+An empty trait alias, an unsafe module and a guard fragment
+================================================================================
+
+trait A =;
+unsafe mod m {}
+macro_rules! g {
+    ($g:guard) => {};
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (trait_item
+    (type_identifier))
+  (mod_item
+    (identifier)
+    (declaration_list))
+  (macro_definition
+    (identifier)
+    (macro_rule
+      (token_tree_pattern
+        (token_binding_pattern
+          (metavariable)
+          (fragment_specifier)))
+      (token_tree))))
+
+================================================================================
+Frontmatter holding an indented fence
+================================================================================
+---
+ ---
+
+ ---
+---
+fn main() {}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (frontmatter
+    (frontmatter_content))
+  (function_item
+    (identifier)
+    (parameters)
+    (block)))

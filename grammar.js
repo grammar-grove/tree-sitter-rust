@@ -104,7 +104,8 @@ const primitiveTypes = numericTypes.concat(["bool", "str", "char"]);
 export default grammar({
   name: "rust",
 
-  extras: ($) => [/\s/, $.line_comment, $.block_comment],
+  // \s leaves out the rest of Rust's Pattern_White_Space
+  extras: ($) => [/\s/, /[\u000B\u0085\u200E\u200F\u2028\u2029]/, $.line_comment, $.block_comment],
 
   externals: ($) => [
     $.string_content,
@@ -152,6 +153,13 @@ export default grammar({
     [$.visibility_modifier, $.scoped_identifier, $.scoped_type_identifier],
     [$.trait_bounds], // due to allowing empty bounds
     [$.break_expression],
+    // `async gen {` opens a block and `async gen fn` a function
+    [$.mod_item, $.foreign_mod_item, $.function_modifiers, $.impl_item, $.trait_item, $.async_block],
+    // `default const X` is an item and `default const fn` a function
+    [$.mod_item, $.foreign_mod_item, $.const_item, $.function_modifiers, $.impl_item, $.trait_item],
+    [$.mod_item, $.foreign_mod_item, $.const_item, $.function_modifiers, $.trait_item],
+    // `impl async Fn()` against the modifiers of `fn` types
+    [$.function_modifiers, $.abstract_type],
   ],
 
   word: ($) => $.identifier,
@@ -252,13 +260,14 @@ export default grammar({
 
     // The token between a repetition's parentheses and its operator, such
     // as the `,` of `$($x),*`.
-    repetition_separator: (_) => /[^+*?\s]+/,
+    repetition_separator: (_) => token(choice(/[^+*?\s]+/, /"([^"\\]|\\.)*"/)),
 
     fragment_specifier: (_) =>
       choice(
         "block",
         "expr",
         "expr_2021",
+        "guard",
         "ident",
         "item",
         "lifetime",
@@ -351,6 +360,7 @@ export default grammar({
       seq(
         optional(field("attributes", $.attributes)),
         optional($.visibility_modifier),
+        optional($._item_modifiers),
         "mod",
         field("name", $.identifier),
         choice(";", field("body", $.declaration_list)),
@@ -446,11 +456,14 @@ export default grammar({
       seq(
         optional(field("attributes", $.attributes)),
         optional($.visibility_modifier),
+        optional("default"),
         "const",
         field("name", $.identifier),
+        field("type_parameters", optional($.type_parameters)),
         ":",
         field("type", $._type),
         optional(seq("=", field("value", $._expression))),
+        optional($.where_clause),
         ";",
       ),
 
@@ -476,6 +489,7 @@ export default grammar({
       seq(
         optional(field("attributes", $.attributes)),
         optional($.visibility_modifier),
+        optional("default"),
         "type",
         field("name", $._type_identifier),
         field("type_parameters", optional($.type_parameters)),
@@ -516,7 +530,7 @@ export default grammar({
 
     function_modifiers: ($) => choice($._item_modifiers, $.extern_modifier, seq($._item_modifiers, $.extern_modifier)),
 
-    _item_modifiers: (_) => repeat1(choice("async", "default", "const", "unsafe", "gen", "safe")),
+    _item_modifiers: (_) => repeat1(choice("async", "default", "const", "unsafe", "gen", "safe", "final")),
 
     where_clause: ($) => prec.right(seq("where", optional(seq(sepBy1(",", $.where_predicate), optional(","))))),
 
@@ -542,6 +556,8 @@ export default grammar({
             $.primitive_type,
             $.macro_invocation,
             $.bounded_type,
+            $.generic_type_with_turbofish,
+            $.return_type_notation,
           ),
         ),
         field("bounds", $.trait_bounds),
@@ -586,7 +602,7 @@ export default grammar({
         field("bounds", optional($.trait_bounds)),
         choice(
           seq(optional($.where_clause), field("body", $.declaration_list)),
-          seq("=", field("alias_body", $._type), optional($.where_clause), ";"),
+          seq("=", optional(field("alias_body", $._type)), optional($.where_clause), ";"),
         ),
       ),
 
@@ -603,9 +619,12 @@ export default grammar({
             $.lifetime,
           ),
         ),
+        // a trailing "+" loses to a lifetime bound, though "'" could also open a labelled body
+        optional(prec(-1, "+")),
       ),
 
-    higher_ranked_trait_bound: ($) => seq("for", field("type_parameters", $.type_parameters), field("type", $._type)),
+    higher_ranked_trait_bound: ($) =>
+      seq("for", field("type_parameters", $.type_parameters), field("type", choice($._type, $.return_type_notation))),
 
     removed_trait_bound: ($) => seq("?", $._type),
 
@@ -652,6 +671,8 @@ export default grammar({
     let_declaration: ($) =>
       seq(
         optional(field("attributes", $.attributes)),
+        // `super let` extends the life of its temporaries
+        optional($.super),
         "let",
         optional($.mutable_specifier),
         field("pattern", $._pattern),
@@ -683,7 +704,15 @@ export default grammar({
     parameters: ($) =>
       seq(
         "(",
-        sepBy(",", seq(choice($.parameter, $.self_parameter, $.variadic_parameter, $._type))),
+        sepBy(
+          ",",
+          choice(
+            $.parameter,
+            $.self_parameter,
+            $.variadic_parameter,
+            seq(optional(field("attributes", $.attributes)), $._type),
+          ),
+        ),
         optional(","),
         ")",
       ),
@@ -819,7 +848,15 @@ export default grammar({
         sepBy(
           ",",
           seq(
-            choice($._type, $.type_binding, $.lifetime, $._literal, $.negative_literal, $.block),
+            choice(
+              $._type,
+              $.type_binding,
+              $.lifetime,
+              $._literal,
+              $.negative_literal,
+              $.block,
+              $.return_type_notation,
+            ),
             optional($.trait_bounds),
           ),
         ),
@@ -832,8 +869,12 @@ export default grammar({
         field("name", $._type_identifier),
         field("type_arguments", optional($.type_arguments)),
         "=",
-        field("type", $._type),
+        choice(field("type", $._type), field("value", choice($._literal, $.negative_literal, $.block, $.const_block))),
       ),
+
+    // `T::method(..): Send` bounds the type the method returns
+    return_type_notation: ($) =>
+      prec(PREC.call, seq(field("name", choice($._type_identifier, $.scoped_type_identifier)), "(", "..", ")")),
 
     reference_type: ($) => seq("&", optional($.lifetime), optional($.mutable_specifier), field("type", $._type)),
 
@@ -845,6 +886,7 @@ export default grammar({
       seq(
         "impl",
         optional(seq("for", $.type_parameters)),
+        optional("async"),
         field(
           "trait",
           prec(
@@ -899,6 +941,8 @@ export default grammar({
         $.return_expression,
         $.become_expression,
         $.yield_expression,
+        $.yeet_expression,
+        $.postfix_match_expression,
         $._literal,
         prec.left($.identifier),
         alias(choice(...primitiveTypes), $.identifier),
@@ -1252,7 +1296,13 @@ export default grammar({
         ),
       ),
 
-    closure_parameters: ($) => seq("|", sepBy(",", choice($._pattern, $.parameter)), optional(","), "|"),
+    closure_parameters: ($) =>
+      seq(
+        "|",
+        sepBy(",", choice(seq(optional(field("attributes", $.attributes)), $._pattern), $.parameter)),
+        optional(","),
+        "|",
+      ),
 
     label: ($) => seq("'", $.identifier),
 
@@ -1269,11 +1319,16 @@ export default grammar({
 
     unsafe_block: ($) => seq("unsafe", $.block),
 
-    async_block: ($) => seq("async", optional("move"), $.block),
+    async_block: ($) => seq("async", optional("gen"), optional("move"), $.block),
 
     gen_block: ($) => seq("gen", optional("move"), $.block),
 
-    try_block: ($) => seq("try", $.block),
+    try_block: ($) => seq("try", optional(seq("bikeshed", $._type)), $.block),
+
+    yeet_expression: ($) => choice(prec.left(seq("do", "yeet", $._expression)), prec(-1, seq("do", "yeet"))),
+
+    postfix_match_expression: ($) =>
+      prec(PREC.field, seq(field("value", $._expression), ".", "match", field("body", $.match_block))),
 
     block: ($) =>
       prec.right(3, seq(optional(seq($.label, ":")), "{", repeat($._statement), optional($._expression), "}")),
@@ -1360,7 +1415,7 @@ export default grammar({
 
     box_pattern: ($) => seq("box", $._pattern),
 
-    captured_pattern: ($) => seq($.identifier, "@", $._pattern),
+    captured_pattern: ($) => seq(choice($.identifier, alias(choice(...primitiveTypes), $.identifier)), "@", $._pattern),
 
     reference_pattern: ($) => seq("&", optional($.mutable_specifier), $._pattern),
 

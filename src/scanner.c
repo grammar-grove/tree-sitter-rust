@@ -493,6 +493,15 @@ bool tree_sitter_rust_external_scanner_scan(void *payload, TSLexer *lexer, const
         return process_line_doc_content(lexer);
     }
 
+    // Before the whitespace is skipped: an indented "---" is content, not the closing fence.
+    if (valid_symbols[FRONTMATTER_CONTENT] && !(valid_symbols[FRONTMATTER_INFO_STRING] && scanner->frontmatter_has_info_string)) {
+        // the newline that ends the info string is not content
+        if (scanner->frontmatter_has_info_string && lexer->lookahead == '\n') {
+            skip(lexer);
+        }
+        return process_frontmatter(lexer, scanner);
+    }
+
     while (iswspace(lexer->lookahead)) {
         skip(lexer);
     }
