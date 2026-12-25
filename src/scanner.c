@@ -84,17 +84,20 @@ static inline bool scan_raw_string_start(Scanner *scanner, TSLexer *lexer) {
     }
     advance(lexer);
 
-    uint8_t opening_hash_count = 0;
+    unsigned opening_hash_count = 0;
     while (lexer->lookahead == '#') {
         advance(lexer);
-        opening_hash_count++;
+        // rustc allows at most 255; a wrapped count would end the string early.
+        if (++opening_hash_count > UINT8_MAX) {
+            return false;
+        }
     }
 
     if (lexer->lookahead != '"') {
         return false;
     }
     advance(lexer);
-    scanner->opening_hash_count = opening_hash_count;
+    scanner->opening_hash_count = (uint8_t)opening_hash_count;
 
     lexer->result_symbol = RAW_STRING_LITERAL_START;
     return true;
@@ -351,16 +354,16 @@ static inline bool process_block_comment(TSLexer *lexer, const bool *valid_symbo
 }
 
 static inline bool process_frontmatter_start(TSLexer *lexer, Scanner *scanner) {
-    uint8_t amount = 0;
-    while (lexer->lookahead == '-') {
+    unsigned amount = 0;
+    while (lexer->lookahead == '-' && amount <= UINT8_MAX) {
         amount++;
         advance(lexer);
     }
 
-    if (amount < 3) {
+    if (amount < 3 || amount > UINT8_MAX) {
         return false;
     } else {
-        scanner->frontmatter_dashes = amount;
+        scanner->frontmatter_dashes = (uint8_t)amount;
         lexer->result_symbol = FRONTMATTER_START;
 
         while (!lexer->eof(lexer) && iswspace(lexer->lookahead) && lexer->lookahead != '\n') {
