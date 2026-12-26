@@ -26,10 +26,9 @@ pins it by commit. Versions are GitHub tags and releases; it is not published to
 - A `&&` expression statement that directly follows a block (`if a {} &&b;`) is read as the `&&` operator, where rustc
   starts a new statement.
 - Some experimental nightly syntax is not parsed, as it is still changing: function delegation (`reuse`), pin
-  ergonomics (`&pin mut`), never and guard patterns, contracts, `move(..)` expressions, `use ||` closures, closure and
-  unsafe binders, default field values, `unsafe` fields and `mut` restrictions, `gca!` const arguments, qualified paths
-  in struct patterns, `try` as a `match` scrutinee, `for await`, trait aliases of a lifetime and `macro_rules!` `attr`
-  and `derive` rules.
+  ergonomics (`&pin mut`), never and guard patterns, contracts, `move(..)` expressions, `use ||` closures, closure
+  binders, empty `unsafe<>` binders, default field values, `unsafe` fields and `mut` restrictions, `try` as a `match`
+  scrutinee, `for await`, trait aliases of a lifetime and `macro_rules!` `attr` and `derive` rules.
 
 ## Develop
 
